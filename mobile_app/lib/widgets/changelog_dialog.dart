@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/academy_provider.dart';
 
 class ChangelogDialog extends StatelessWidget {
   final String version;
 
-  const ChangelogDialog({super.key, this.version = '1.2.1'});
+  const ChangelogDialog({super.key, this.version = '1.2.2'});
 
-  static void show(BuildContext context, {String version = '1.2.1'}) {
+  static void show(BuildContext context, {String version = '1.2.2'}) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -16,6 +18,18 @@ class ChangelogDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final changes = [
+      {
+        'icon': Icons.event_available_rounded,
+        'color': const Color(0xFFEF4444),
+        'title': 'تعیین تاریخ انقضای دوره و سوختن خودکار جلسات',
+        'desc': 'امکان انتخاب تاریخ دقیق پایان اعتبار در ثبت‌نام و تمدید؛ پس از انقضا، ورود مسدود شده و جلسات استفاده‌نشده سوخت می‌شوند.',
+      },
+      {
+        'icon': Icons.visibility_off_rounded,
+        'color': const Color(0xFF0284C7),
+        'title': 'بهبود نمایش لیست تغییرات',
+        'desc': 'نمایش یک‌باره لیست تغییرات در هر نسخه و افزودن دکمه «دیگر نشان نده».',
+      },
       {
         'icon': Icons.sms_rounded,
         'color': const Color(0xFF0D9488),
@@ -172,18 +186,41 @@ class ChangelogDialog extends StatelessWidget {
           ),
         ),
         actions: [
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0284C7),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.grey[700],
+                    side: BorderSide(color: Colors.grey[400]!),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  onPressed: () {
+                    context.read<AcademyProvider>().markVersionSeen(version, dontShowAgain: true);
+                    Navigator.pop(context);
+                  },
+                  child: const Text('دیگر نشان نده', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                ),
               ),
-              onPressed: () => Navigator.pop(context),
-              child: const Text('متوجه شدم (ورود به برنامه)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-            ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0284C7),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  onPressed: () {
+                    context.read<AcademyProvider>().markVersionSeen(version);
+                    Navigator.pop(context);
+                  },
+                  child: const Text('متوجه شدم', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                ),
+              ),
+            ],
           ),
         ],
       ),

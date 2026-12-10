@@ -3,6 +3,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:provider/provider.dart';
 import '../providers/academy_provider.dart';
 import '../models/athlete.dart';
+import '../utils/jalali_helper.dart';
 
 class NewCardDetectedDialog extends StatelessWidget {
   final String uid;
@@ -81,6 +82,7 @@ class NewCardDetectedDialog extends StatelessWidget {
     String selectedPkg = packages.isNotEmpty ? packages.first.title : 'آموزش مقدماتی (۱۲ جلسه)';
     int sessions = packages.isNotEmpty ? (packages.first.sessions ?? 12) : 12;
     int price = packages.isNotEmpty ? (packages.first.price ?? 2800000) : 2800000;
+    String expireDate = JalaliHelper.addMonthsString(1);
 
     showDialog(
       context: context,
@@ -172,6 +174,41 @@ class NewCardDetectedDialog extends StatelessWidget {
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(labelText: 'مبلغ پرداختی علی‌الحساب (تومان)', isDense: true),
                     ),
+                    const SizedBox(height: 10),
+                    InkWell(
+                      onTap: () async {
+                        final picked = await JalaliHelper.showJalaliDatePicker(
+                          ctx,
+                          initialDate: expireDate,
+                        );
+                        if (picked != null) {
+                          setDialogState(() => expireDate = picked);
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0F9FF),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFBAE6FD)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.event_available_rounded, size: 18, color: Color(0xFF0284C7)),
+                            const SizedBox(width: 6),
+                            const Text('تاریخ پایان اعتبار:', style: TextStyle(fontSize: 12)),
+                            const Spacer(),
+                            Text(
+                              expireDate,
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0369A1)),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.edit_calendar_rounded, size: 15, color: Color(0xFF0284C7)),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -194,6 +231,7 @@ class NewCardDetectedDialog extends StatelessWidget {
                       price: price,
                       initialPaid: paid,
                       cardUid: uid,
+                      expireDate: expireDate,
                     );
                     Navigator.pop(ctx);
                     Navigator.pop(context);

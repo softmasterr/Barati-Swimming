@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/academy_provider.dart';
 import '../services/nfc_service.dart';
 import '../widgets/checkin_result_sheet.dart';
@@ -33,13 +34,19 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     _initGlobalNfcListener();
 
     // Check version changelog and prompt pool selection on startup
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final provider = context.read<AcademyProvider>();
-      if (provider.settings.lastSeenVersion != provider.settings.appVersion) {
-        ChangelogDialog.show(context, version: provider.settings.appVersion);
-        provider.markVersionSeen(provider.settings.appVersion);
+      final prefs = await SharedPreferences.getInstance();
+      final lastSeen = prefs.getString('last_seen_version') ?? '';
+      final hideForever = prefs.getBool('hide_changelog_permanently') ?? false;
+
+      if (!hideForever && lastSeen != provider.settings.appVersion && mounted) {
+        await provider.markVersionSeen(provider.settings.appVersion);
+        if (mounted) {
+          ChangelogDialog.show(context, version: provider.settings.appVersion);
+        }
       }
-      if (!_hasPromptedPoolOnLaunch) {
+      if (!_hasPromptedPoolOnLaunch && mounted) {
         _hasPromptedPoolOnLaunch = true;
         PoolSelectionDialog.show(context);
       }

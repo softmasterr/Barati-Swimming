@@ -5,6 +5,7 @@ import '../providers/academy_provider.dart';
 import '../models/athlete.dart';
 import '../models/coach.dart';
 import '../widgets/recharge_athlete_dialog.dart';
+import '../utils/jalali_helper.dart';
 
 class AthletesScreen extends StatefulWidget {
   const AthletesScreen({super.key});
@@ -32,6 +33,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
     String selectedPkg = definedPackages.isNotEmpty ? definedPackages.first.title : 'آموزش مقدماتی (۱۲ جلسه)';
     int sessions = definedPackages.isNotEmpty ? (definedPackages.first.sessions ?? 12) : 12;
     int price = definedPackages.isNotEmpty ? (definedPackages.first.price ?? 2800000) : 2800000;
+    String expireDate = JalaliHelper.addMonthsString(1);
 
     showDialog(
       context: context,
@@ -130,6 +132,41 @@ class _AthletesScreenState extends State<AthletesScreen> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 10),
+                    InkWell(
+                      onTap: () async {
+                        final picked = await JalaliHelper.showJalaliDatePicker(
+                          ctx,
+                          initialDate: expireDate,
+                        );
+                        if (picked != null) {
+                          setDialogState(() => expireDate = picked);
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0F9FF),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFBAE6FD)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.event_available_rounded, size: 18, color: Color(0xFF0284C7)),
+                            const SizedBox(width: 6),
+                            const Text('تاریخ پایان اعتبار:', style: TextStyle(fontSize: 12)),
+                            const Spacer(),
+                            Text(
+                              expireDate,
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0369A1)),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.edit_calendar_rounded, size: 15, color: Color(0xFF0284C7)),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -152,6 +189,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                       price: price,
                       initialPaid: paid,
                       cardUid: uidCtrl.text.trim(),
+                      expireDate: expireDate,
                     );
                     Navigator.pop(ctx);
                   },
@@ -406,6 +444,21 @@ class _AthletesScreenState extends State<AthletesScreen> {
                                         children: [
                                           Text(athlete.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                                           Text('مربی: ${coach.name} • ${athlete.packageName}', style: TextStyle(color: Colors.grey[600], fontSize: 11)),
+                                          Builder(
+                                            builder: (_) {
+                                              final expired = JalaliHelper.isExpired(athlete.expireDate);
+                                              return Text(
+                                                expired
+                                                    ? '⛔ منقضی شده (${athlete.expireDate})'
+                                                    : 'اعتبار تا: ${athlete.expireDate}',
+                                                style: TextStyle(
+                                                  color: expired ? Colors.red[700] : Colors.teal[700],
+                                                  fontSize: 10,
+                                                  fontWeight: expired ? FontWeight.bold : FontWeight.normal,
+                                                ),
+                                              );
+                                            },
+                                          ),
                                         ],
                                       ),
                                     ),

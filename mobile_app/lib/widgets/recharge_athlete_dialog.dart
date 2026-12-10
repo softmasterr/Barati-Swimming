@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/athlete.dart';
 import '../models/definition_item.dart';
 import '../providers/academy_provider.dart';
+import '../utils/jalali_helper.dart';
 
 class RechargeAthleteDialog extends StatefulWidget {
   final Athlete athlete;
@@ -30,10 +31,13 @@ class _RechargeAthleteDialogState extends State<RechargeAthleteDialog> {
   int _selectedSessions = 12;
   int _selectedPrice = 2800000;
   bool _isCustom = false;
+  late String _expireDate;
+  int _selectedDurationDays = 30;
 
   @override
   void initState() {
     super.initState();
+    _expireDate = JalaliHelper.addMonthsString(1);
     final provider = context.read<AcademyProvider>();
     final courses = provider.getDefinitionsByType('course_type');
 
@@ -246,6 +250,96 @@ class _RechargeAthleteDialogState extends State<RechargeAthleteDialog> {
 
               const SizedBox(height: 14),
 
+              // Expiration Date Section
+              const Text(
+                'مهلت استفاده و تاریخ پایان اعتبار جلسات:',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  ChoiceChip(
+                    label: const Text('۱ ماهه', style: TextStyle(fontSize: 11)),
+                    selected: _selectedDurationDays == 30,
+                    onSelected: (_) => setState(() {
+                      _selectedDurationDays = 30;
+                      _expireDate = JalaliHelper.addMonthsString(1);
+                    }),
+                  ),
+                  ChoiceChip(
+                    label: const Text('۴۵ روزه', style: TextStyle(fontSize: 11)),
+                    selected: _selectedDurationDays == 45,
+                    onSelected: (_) => setState(() {
+                      _selectedDurationDays = 45;
+                      _expireDate = JalaliHelper.addDaysString(45);
+                    }),
+                  ),
+                  ChoiceChip(
+                    label: const Text('۲ ماهه', style: TextStyle(fontSize: 11)),
+                    selected: _selectedDurationDays == 60,
+                    onSelected: (_) => setState(() {
+                      _selectedDurationDays = 60;
+                      _expireDate = JalaliHelper.addMonthsString(2);
+                    }),
+                  ),
+                  ChoiceChip(
+                    label: const Text('۳ ماهه', style: TextStyle(fontSize: 11)),
+                    selected: _selectedDurationDays == 90,
+                    onSelected: (_) => setState(() {
+                      _selectedDurationDays = 90;
+                      _expireDate = JalaliHelper.addMonthsString(3);
+                    }),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              InkWell(
+                onTap: () async {
+                  final picked = await JalaliHelper.showJalaliDatePicker(
+                    context,
+                    initialDate: _expireDate,
+                  );
+                  if (picked != null) {
+                    setState(() {
+                      _expireDate = picked;
+                      _selectedDurationDays = -1;
+                    });
+                  }
+                },
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF0F9FF),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFF0284C7)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.event_available_rounded, color: Color(0xFF0284C7), size: 20),
+                      const SizedBox(width: 8),
+                      const Text('تاریخ پایان اعتبار:', style: TextStyle(fontSize: 12)),
+                      const Spacer(),
+                      Text(
+                        _expireDate,
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0369A1)),
+                      ),
+                      const SizedBox(width: 6),
+                      const Icon(Icons.edit_calendar_rounded, color: Color(0xFF0284C7), size: 16),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'جلسات استفاده‌نشده پس از پایان این تاریخ به صورت خودکار منقضی و سوخت می‌شوند.',
+                style: TextStyle(color: Colors.grey, fontSize: 10),
+              ),
+
+              const SizedBox(height: 14),
+
               // Summary Box
               Container(
                 padding: const EdgeInsets.all(12),
@@ -271,6 +365,15 @@ class _RechargeAthleteDialogState extends State<RechargeAthleteDialog> {
                         const Text('شهریه پکیج دوره:', style: TextStyle(fontSize: 12)),
                         Text('${currency.format(currentPrice)} تومان',
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('تاریخ پایان اعتبار دوره:', style: TextStyle(fontSize: 12)),
+                        Text(_expireDate,
+                            style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0284C7), fontSize: 12)),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -322,6 +425,7 @@ class _RechargeAthleteDialogState extends State<RechargeAthleteDialog> {
                 sessions: currentSessions,
                 price: currentPrice,
                 initialPaid: paid,
+                expireDate: _expireDate,
               );
               Navigator.pop(context);
             },

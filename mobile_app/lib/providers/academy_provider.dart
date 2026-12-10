@@ -14,6 +14,7 @@ import '../models/app_settings.dart';
 import '../services/database_helper.dart';
 import '../services/feedback_service.dart';
 import '../services/sms_service.dart';
+import '../utils/jalali_helper.dart';
 
 class AcademyProvider with ChangeNotifier {
   final DatabaseHelper _db = DatabaseHelper.instance;
@@ -166,7 +167,7 @@ class AcademyProvider with ChangeNotifier {
       cooldownMinutes: prefs.getInt('cooldown_minutes') ?? 60,
       isDemoMode: prefs.getBool('is_demo_mode') ?? true,
       isOnboardingCompleted: prefs.getBool('onboarding_completed') ?? false,
-      appVersion: '1.2.1',
+      appVersion: '1.2.2',
       lastSeenVersion: prefs.getString('last_seen_version') ?? '',
     );
     notifyListeners();
@@ -201,10 +202,13 @@ class AcademyProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> markVersionSeen(String version) async {
+  Future<void> markVersionSeen(String version, {bool dontShowAgain = false}) async {
     _settings.lastSeenVersion = version;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('last_seen_version', version);
+    if (dontShowAgain) {
+      await prefs.setBool('hide_changelog_permanently', true);
+    }
     notifyListeners();
   }
 
@@ -412,6 +416,25 @@ class AcademyProvider with ChangeNotifier {
       }
     }
 
+    // 2.5 Expiration Date Check (Burn unused sessions if expired)
+    if (JalaliHelper.isExpired(athlete.expireDate)) {
+      final int burnedSessions = athlete.remainingSessions > 0 ? athlete.remainingSessions : 0;
+      if (athlete.remainingSessions != 0) {
+        athlete.remainingSessions = 0;
+        await _db.updateAthlete(athlete);
+        notifyListeners();
+      }
+      FeedbackService.trigger(FeedbackType.error, 'انقضای مهلت زمانی دوره (${athlete.expireDate})');
+      return {
+        'status': 'denied',
+        'title': 'مهلت زمانی استفاده از دوره به پایان رسیده است',
+        'sub': burnedSessions > 0
+            ? 'تاریخ انقضا: ${athlete.expireDate} • $burnedSessions جلسه استفاده‌نشده منقضی و سوخت شد. جهت ورود مجدد، دوره را تمدید فرمایید.'
+            : 'تاریخ انقضای دوره (${athlete.expireDate}) گذشته است؛ لطفاً دوره را تمدید فرمایید.',
+        'athlete': athlete,
+      };
+    }
+
     // 3. Balance Check & Grace Period (Requirement 5)
     bool isGraceEntry = false;
     if (athlete.remainingSessions <= 0) {
@@ -616,26 +639,32 @@ class AcademyProvider with ChangeNotifier {
     required int sessions,
     required int price,
     required int initialPaid,
+    String? expireDate,
   }) async {
     final athlete = _athletes.firstWhere((a) => a.id == athleteId);
     final debt = price > initialPaid ? price - initialPaid : 0;
 
-    // Reset base if negative, then add new sessions
-    final baseSessions = athlete.remainingSessions < 0 ? 0 : athlete.remainingSessions;
+    // Burn old expired sessions or reset negative balance before adding new sessions
+    final bool wasExpired = JalaliHelper.isExpired(athlete.expireDate);
+    final baseSessions = (athlete.remainingSessions < 0 || wasExpired) ? 0 : athlete.remainingSessions;
+    final String finalExpireDate = (expireDate != null && expireDate.trim().isNotEmpty)
+        ? expireDate.trim()
+        : JalaliHelper.addDaysString(30);
+
     athlete.remainingSessions = baseSessions + sessions;
     athlete.totalSessions += sessions;
     athlete.packageName = packageName;
     athlete.tuitionFee += price;
     athlete.paidAmount += initialPaid;
     athlete.debt += debt;
-    athlete.expireDate = '۱۴۰۵/۱۱/۳۰';
+    athlete.expireDate = finalExpireDate;
 
     await _db.updateAthlete(athlete);
 
     if (initialPaid > 0) {
       final tx = TransactionRecord(
         id: 'tx-${DateTime.now().millisecondsSinceEpoch}',
-        date: '۱۴۰۵/۰۸/۲۵',
+        date: JalaliHelper.todayString(),
         type: 'income',
         title: 'شهریه تمدید دوره - ${athlete.name} ($packageName)',
         amount: initialPaid,
@@ -652,8 +681,13 @@ class AcademyProvider with ChangeNotifier {
         .replaceAll('{name}', athlete.name)
         .replaceAll('{package}', packageName)
         .replaceAll('{sessions}', athlete.remainingSessions.toString())
+        .replaceAll('{expire}', finalExpireDate)
         .replaceAll('{pool}', _activePoolName)
         .replaceAll('{academy}', _settings.academyName);
+
+    if (!_settings.smsRechargeTemplate.contains('{expire}')) {
+      smsContent += ' (اعتبار تا: $finalExpireDate)';
+    }
 
     if (debt > 0) {
       smsContent += ' (مانده بدهی: ${_formatCurrency(debt)} ت)';
@@ -694,8 +728,12 @@ class AcademyProvider with ChangeNotifier {
     required int price,
     required int initialPaid,
     required String cardUid,
+    String? expireDate,
   }) async {
     final debt = price > initialPaid ? price - initialPaid : 0;
+    final String finalExpireDate = (expireDate != null && expireDate.trim().isNotEmpty)
+        ? expireDate.trim()
+        : JalaliHelper.addDaysString(30);
     final newAthlete = Athlete(
       id: 'a-${DateTime.now().millisecondsSinceEpoch}',
       name: name,
@@ -709,7 +747,7 @@ class AcademyProvider with ChangeNotifier {
       tuitionFee: price,
       paidAmount: initialPaid,
       debt: debt,
-      expireDate: '۱۴۰۵/۰۹/۳۰',
+      expireDate: finalExpireDate,
     );
 
     await _db.insertAthlete(newAthlete);
@@ -718,7 +756,7 @@ class AcademyProvider with ChangeNotifier {
     if (initialPaid > 0) {
       final tx = TransactionRecord(
         id: 'tx-${DateTime.now().millisecondsSinceEpoch}',
-        date: '۱۴۰۵/۰۸/۲۴',
+        date: JalaliHelper.todayString(),
         type: 'income',
         title: 'شهریه ثبت‌نام - $name',
         amount: initialPaid,

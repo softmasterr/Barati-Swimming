@@ -284,7 +284,7 @@ class CheckinResultSheet extends StatelessWidget {
               ),
           ],
 
-          if (athlete != null && athlete.remainingSessions <= 0) ...[
+          if (athlete != null && (athlete.remainingSessions <= 0 || status == 'denied')) ...[
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
