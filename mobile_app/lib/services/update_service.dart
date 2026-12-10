@@ -1,8 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
-import 'package:open_filex/open_filex.dart';
-import 'package:path_provider/path_provider.dart';
 
 class AppUpdateInfo {
   final String version;
@@ -27,6 +26,8 @@ class AppUpdateInfo {
 class UpdateService {
   static const String _latestReleaseApi =
       'https://api.github.com/repos/softmasterr/Barati-Swimming/releases/latest';
+  static const MethodChannel _updaterChannel =
+      MethodChannel('com.barati.swimming/updater');
 
   /// Compares two semantic version strings (e.g. "1.2.3" > "1.2.2").
   static bool isNewerVersion(String latest, String current) {
@@ -107,8 +108,8 @@ class UpdateService {
       }
 
       final totalBytes = streamedResponse.contentLength ?? 0;
-      final dir = await getTemporaryDirectory();
-      final filePath = '${dir.path}/barati-swimming-update.apk';
+      final cacheDir = await _updaterChannel.invokeMethod<String>('getCacheDir');
+      final filePath = '${cacheDir ?? Directory.systemTemp.path}/barati-swimming-update.apk';
       final file = File(filePath);
       if (await file.exists()) {
         await file.delete();
@@ -128,13 +129,7 @@ class UpdateService {
       await sink.flush();
       await sink.close();
 
-      final result = await OpenFilex.open(
-        filePath,
-        type: 'application/vnd.android.package-archive',
-      );
-      if (result.type != ResultType.done) {
-        onError('امکان باز کردن خودکار نصاب وجود ندارد: ${result.message}');
-      }
+      await _updaterChannel.invokeMethod('installApk', {'path': filePath});
     } catch (e) {
       onError('خطا در دانلود به‌روزرسانی: $e');
     } finally {
