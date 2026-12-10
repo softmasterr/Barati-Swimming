@@ -5,9 +5,9 @@ import '../providers/academy_provider.dart';
 class ChangelogDialog extends StatelessWidget {
   final String version;
 
-  const ChangelogDialog({super.key, this.version = '1.2.3'});
+  const ChangelogDialog({super.key, this.version = '1.2.4'});
 
-  static void show(BuildContext context, {String version = '1.2.3'}) {
+  static void show(BuildContext context, {String version = '1.2.4'}) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -18,6 +18,18 @@ class ChangelogDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final changes = [
+      {
+        'icon': Icons.sync_rounded,
+        'color': const Color(0xFF10B981),
+        'title': 'به‌روزرسانی لحظه‌ای ترددها و حسابداری',
+        'desc': 'همگام‌سازی خودکار اطلاعات دیتابیس هنگام جابجایی بین بخش‌ها بدون نیاز به بستن و باز کردن مجدد برنامه.',
+      },
+      {
+        'icon': Icons.phone_android_rounded,
+        'color': const Color(0xFF0284C7),
+        'title': 'اصلاح نمایش نوار بالای برنامه در حالت عمودی',
+        'desc': 'نمایش کامل نام آکادمی، نام سرمربی و وضعیت برنامه در گوشی‌های عمودی.',
+      },
       {
         'icon': Icons.system_update_rounded,
         'color': const Color(0xFF0284C7),

@@ -145,47 +145,56 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         appBar: AppBar(
           backgroundColor: const Color(0xFF0F172A),
           elevation: 2,
-          titleSpacing: 16,
+          titleSpacing: 8,
           title: Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(colors: [Color(0xFF0284C7), Color(0xFF38BDF8)]),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.pool_rounded, color: Colors.white, size: 22),
+                child: const Icon(Icons.pool_rounded, color: Colors.white, size: 20),
               ),
-              const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        provider.settings.academyName,
-                        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
-                      ),
-                      if (provider.settings.isDemoMode) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                          decoration: BoxDecoration(
-                            color: Colors.amber.withOpacity(0.25),
-                            borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: Colors.amber, width: 0.8),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            provider.settings.academyName,
+                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          child: const Text('آزمایشی', style: TextStyle(color: Colors.amber, fontSize: 9, fontWeight: FontWeight.bold)),
                         ),
+                        if (provider.settings.isDemoMode) ...[
+                          const SizedBox(width: 5),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                            decoration: BoxDecoration(
+                              color: Colors.amber.withOpacity(0.25),
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(color: Colors.amber, width: 0.8),
+                            ),
+                            child: const Text('آزمایشی', style: TextStyle(color: Colors.amber, fontSize: 8.5, fontWeight: FontWeight.bold)),
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
-                  Text(
-                    user != null ? '${user.displayName} (${user.roleLabel})' : 'سامانه هوشمند تردد و حسابداری',
-                    style: const TextStyle(color: Color(0xFF7DD3FC), fontSize: 10),
-                  ),
-                ],
+                    ),
+                    Text(
+                      user != null ? '${user.displayName} (${user.roleLabel})' : 'سامانه هوشمند تردد و حسابداری',
+                      style: const TextStyle(color: Color(0xFF7DD3FC), fontSize: 10),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -195,8 +204,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               onTap: () => PoolSelectionDialog.show(context),
               borderRadius: BorderRadius.circular(16),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                margin: const EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                margin: const EdgeInsets.symmetric(vertical: 11),
                 decoration: BoxDecoration(
                   color: const Color(0xFF0369A1).withOpacity(0.4),
                   borderRadius: BorderRadius.circular(16),
@@ -205,28 +214,28 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.pool_rounded, color: Color(0xFF38BDF8), size: 13),
-                    const SizedBox(width: 4),
+                    const Icon(Icons.pool_rounded, color: Color(0xFF38BDF8), size: 12),
+                    const SizedBox(width: 3),
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 100),
+                      constraints: const BoxConstraints(maxWidth: 72),
                       child: Text(
                         provider.activePoolName,
-                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: 2),
-                    const Icon(Icons.arrow_drop_down, color: Color(0xFF38BDF8), size: 16),
+                    const Icon(Icons.arrow_drop_down, color: Color(0xFF38BDF8), size: 15),
                   ],
                 ),
               ),
             ),
-            const SizedBox(width: 2),
 
             // Definitions Button (Only visible to Head Coach)
             if (isHeadCoach)
               IconButton(
-                icon: const Icon(Icons.category_rounded, color: Color(0xFF7DD3FC), size: 21),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                icon: const Icon(Icons.category_rounded, color: Color(0xFF7DD3FC), size: 20),
                 tooltip: 'تعاریف پایه',
                 onPressed: () {
                   Navigator.push(
@@ -309,7 +318,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         // Bottom Navigation Bar
         bottomNavigationBar: BottomNavigationBar(
           currentIndex: _currentIndex,
-          onTap: (index) => setState(() => _currentIndex = index),
+          onTap: (index) {
+            setState(() => _currentIndex = index);
+            context.read<AcademyProvider>().refreshFromDb();
+          },
           type: BottomNavigationBarType.fixed,
           selectedItemColor: const Color(0xFF0284C7),
           unselectedItemColor: Colors.grey[500],

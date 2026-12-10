@@ -167,7 +167,7 @@ class AcademyProvider with ChangeNotifier {
       cooldownMinutes: prefs.getInt('cooldown_minutes') ?? 60,
       isDemoMode: prefs.getBool('is_demo_mode') ?? true,
       isOnboardingCompleted: prefs.getBool('onboarding_completed') ?? false,
-      appVersion: '1.2.3',
+      appVersion: '1.2.4',
       lastSeenVersion: prefs.getString('last_seen_version') ?? '',
     );
     notifyListeners();
@@ -216,14 +216,20 @@ class AcademyProvider with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
+    await refreshFromDb();
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  /// Reloads all tables from SQLite silently without showing a loading spinner.
+  Future<void> refreshFromDb() async {
     _athletes = await _db.getAllAthletes();
     _coaches = await _db.getAllCoaches();
     _transactions = await _db.getAllTransactions();
     _attendanceLogs = await _db.getAllAttendanceLogs();
     _smsLogs = await _db.getAllSmsLogs();
     _syncQueue = await _db.getAllSyncQueue();
-
-    _isLoading = false;
     notifyListeners();
   }
 
