@@ -58,7 +58,7 @@ class AppSettings {
     this.cooldownMinutes = 60,
     this.isDemoMode = true,
     this.isOnboardingCompleted = false,
-    this.appVersion = '1.2.2',
+    this.appVersion = '1.2.3',
     this.lastSeenVersion = '',
   }) : registeredPools = registeredPools ?? [
           'استخر مرکزی براتی',

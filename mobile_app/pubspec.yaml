@@ -1,7 +1,7 @@
 name: barati_swimming_app
 description: "سامانه مدیریت تردد NFC و حسابداری آکادمی شنای براتی"
 publish_to: 'none'
-version: 1.2.2+5
+version: 1.2.3+6
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -26,6 +26,10 @@ dependencies:
   # Networking & SMS Gateways
   http: ^1.2.2
   url_launcher: ^6.3.0
+
+  # Self-Update & File Handling
+  path_provider: ^2.1.4
+  open_filex: ^4.5.0
 
   # Haptic & Feedback
   fluttertoast: ^8.2.4

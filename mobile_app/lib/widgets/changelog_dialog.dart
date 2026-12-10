@@ -5,9 +5,9 @@ import '../providers/academy_provider.dart';
 class ChangelogDialog extends StatelessWidget {
   final String version;
 
-  const ChangelogDialog({super.key, this.version = '1.2.2'});
+  const ChangelogDialog({super.key, this.version = '1.2.3'});
 
-  static void show(BuildContext context, {String version = '1.2.2'}) {
+  static void show(BuildContext context, {String version = '1.2.3'}) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -18,6 +18,12 @@ class ChangelogDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final changes = [
+      {
+        'icon': Icons.system_update_rounded,
+        'color': const Color(0xFF0284C7),
+        'title': 'بررسی و به‌روزرسانی خودکار درون‌برنامه‌ای',
+        'desc': 'بررسی خودکار نسخه جدید هنگام ورود به برنامه و امکان دانلود و نصب مستقیم بدون نیاز به مرورگر.',
+      },
       {
         'icon': Icons.event_available_rounded,
         'color': const Color(0xFFEF4444),

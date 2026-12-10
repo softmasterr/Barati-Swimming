@@ -3,12 +3,14 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/academy_provider.dart';
 import '../services/nfc_service.dart';
+import '../services/update_service.dart';
 import '../widgets/checkin_result_sheet.dart';
 import '../widgets/new_card_detected_dialog.dart';
 import '../widgets/duplicate_scan_dialog.dart';
 import '../widgets/changelog_dialog.dart';
 import '../widgets/sync_queue_dialog.dart';
 import '../widgets/pool_selection_dialog.dart';
+import '../widgets/update_dialog.dart';
 import 'scanner_screen.dart';
 import 'athletes_screen.dart';
 import 'coaches_screen.dart';
@@ -27,6 +29,7 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
   static bool _hasPromptedPoolOnLaunch = false;
+  static bool _hasCheckedForUpdate = false;
 
   @override
   void initState() {
@@ -49,6 +52,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       if (!_hasPromptedPoolOnLaunch && mounted) {
         _hasPromptedPoolOnLaunch = true;
         PoolSelectionDialog.show(context);
+      }
+
+      if (!_hasCheckedForUpdate && mounted) {
+        _hasCheckedForUpdate = true;
+        final updateInfo = await UpdateService.checkForUpdate(provider.settings.appVersion);
+        if (updateInfo != null && mounted) {
+          UpdateDialog.show(context, updateInfo);
+        }
       }
     });
   }
