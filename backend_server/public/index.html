@@ -2,8 +2,12 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>پنل مدیریت لایسنس و سرور ابری | آکادمی شنا براتی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css">
   <style>
     :root {
       --primary: #0284c7;
@@ -18,7 +22,7 @@
       --success: #10b981;
       --warning: #f59e0b;
       --danger: #ef4444;
-      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Vazirmatn", Tahoma, sans-serif;
+      --font-family: "Vazirmatn", Tahoma, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     * {
@@ -456,6 +460,108 @@
       font-size: 0.85rem;
       color: var(--text-muted);
       margin-top: 2rem;
+    }
+    .table-responsive {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Mobile & Tablet Responsive Optimizations */
+    @media (max-width: 768px) {
+      header {
+        padding: 0.75rem 1rem;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 1.1rem;
+      }
+
+      .brand-title {
+        font-size: 1rem;
+      }
+
+      .brand-subtitle {
+        font-size: 0.7rem;
+      }
+
+      .nav-user {
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .user-badge {
+        font-size: 0.78rem;
+        padding: 0.35rem 0.65rem;
+      }
+
+      main, .container, .dashboard-container {
+        padding: 1rem !important;
+      }
+
+      .tabs-nav {
+        display: flex;
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        gap: 0.45rem;
+        padding-bottom: 0.4rem;
+        scrollbar-width: thin;
+      }
+
+      .tab-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 0.8rem;
+        padding: 0.55rem 0.85rem;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.75rem !important;
+      }
+
+      .stat-card {
+        padding: 0.9rem !important;
+      }
+
+      .stat-value {
+        font-size: 1.15rem !important;
+      }
+
+      .card-header {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 0.75rem;
+        padding: 1rem !important;
+      }
+
+      table th, table td {
+        padding: 0.65rem 0.55rem !important;
+        font-size: 0.8rem !important;
+        white-space: nowrap;
+      }
+
+      .form-input, input, select, textarea {
+        font-size: 15px !important;
+      }
+
+      .modal-content {
+        width: 94% !important;
+        max-width: 94% !important;
+        margin: 1rem auto;
+        padding: 1.2rem !important;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .stats-grid {
+        grid-template-columns: 1fr !important;
+      }
     }
   </style>
 </head>
