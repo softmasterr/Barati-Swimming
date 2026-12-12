@@ -492,10 +492,14 @@ class _AthletesScreenState extends State<AthletesScreen> {
                                   ],
                                 ),
                                 const Divider(height: 16),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                Wrap(
+                                  alignment: WrapAlignment.spaceBetween,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: 8,
+                                  runSpacing: 6,
                                   children: [
                                     Row(
+                                      mainAxisSize: MainAxisSize.min,
                                       children: [
                                         const Icon(Icons.nfc, size: 16, color: Colors.grey),
                                         const SizedBox(width: 4),
@@ -510,7 +514,9 @@ class _AthletesScreenState extends State<AthletesScreen> {
                                         ),
                                       ],
                                     ),
-                                    Row(
+                                    Wrap(
+                                      spacing: 4,
+                                      runSpacing: 4,
                                       children: [
                                         OutlinedButton.icon(
                                           style: OutlinedButton.styleFrom(
@@ -523,7 +529,6 @@ class _AthletesScreenState extends State<AthletesScreen> {
                                           label: const Text('تمدید', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                                           onPressed: () => RechargeAthleteDialog.show(context, athlete),
                                         ),
-                                        const SizedBox(width: 4),
                                         OutlinedButton(
                                           style: OutlinedButton.styleFrom(
                                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -532,7 +537,6 @@ class _AthletesScreenState extends State<AthletesScreen> {
                                           onPressed: () => _showAssignCardDialog(athlete),
                                           child: const Text('مچ‌بند', style: TextStyle(fontSize: 11)),
                                         ),
-                                        const SizedBox(width: 4),
                                         ElevatedButton(
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor: const Color(0xFF0284C7),

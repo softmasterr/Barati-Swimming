@@ -150,7 +150,7 @@ class AccountingScreen extends StatelessWidget {
           label: const Text('ثبت هزینه استخر', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         ),
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
           children: [
             // KPI Summary Cards
             GridView.count(
@@ -159,7 +159,7 @@ class AccountingScreen extends StatelessWidget {
               mainAxisSpacing: 10,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 1.5,
+              childAspectRatio: 1.38,
               children: [
                 _buildKpiCard('کل درآمد شهریه‌ها', '${currency.format(provider.totalIncome)} ت', Colors.blue, Icons.monetization_on_rounded),
                 _buildKpiCard('سهم مربیان', '${currency.format(provider.totalCoachFees)} ت', Colors.orange, Icons.pool_rounded),
@@ -180,14 +180,21 @@ class AccountingScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('کل مطالبات بدهی ورزشکاران:', style: TextStyle(color: Color(0xFF991B1B), fontSize: 12)),
-                      Text('${currency.format(provider.totalDebts)} تومان', style: const TextStyle(color: Color(0xFFDC2626), fontWeight: FontWeight.bold, fontSize: 16)),
-                      Text('${debtors.length} ورزشکار دارای مانده بدهی', style: TextStyle(color: Colors.grey[700], fontSize: 11)),
-                    ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('کل مطالبات بدهی ورزشکاران:', style: TextStyle(color: Color(0xFF991B1B), fontSize: 12)),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Text('${currency.format(provider.totalDebts)} تومان', style: const TextStyle(color: Color(0xFFDC2626), fontWeight: FontWeight.bold, fontSize: 16)),
+                        ),
+                        Text('${debtors.length} ورزشکار دارای مانده بدهی', style: TextStyle(color: Colors.grey[700], fontSize: 11)),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
@@ -280,13 +287,25 @@ class AccountingScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 11)),
-              Icon(icon, color: color, size: 20),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(color: Colors.grey[600], fontSize: 11),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(icon, color: color, size: 19),
             ],
           ),
-          Text(
-            value,
-            style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 15),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(
+              value,
+              style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 15),
+            ),
           ),
         ],
       ),

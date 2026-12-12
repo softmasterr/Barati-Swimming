@@ -167,7 +167,7 @@ class AcademyProvider with ChangeNotifier {
       cooldownMinutes: prefs.getInt('cooldown_minutes') ?? 60,
       isDemoMode: prefs.getBool('is_demo_mode') ?? true,
       isOnboardingCompleted: prefs.getBool('onboarding_completed') ?? false,
-      appVersion: '1.2.4',
+      appVersion: '1.2.5',
       lastSeenVersion: prefs.getString('last_seen_version') ?? '',
     );
     notifyListeners();

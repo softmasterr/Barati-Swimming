@@ -45,6 +45,17 @@ class BaratiSwimmingApp extends StatelessWidget {
           Locale('en', 'US'),
         ],
         locale: const Locale('fa', 'IR'),
+        builder: (context, child) {
+          final mq = MediaQuery.of(context);
+          final clampedScaler = mq.textScaler.clamp(
+            minScaleFactor: 0.85,
+            maxScaleFactor: 1.08,
+          );
+          return MediaQuery(
+            data: mq.copyWith(textScaler: clampedScaler),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
         home: const AppStartupDecider(),
       ),
     );

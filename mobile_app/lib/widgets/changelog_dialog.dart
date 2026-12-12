@@ -5,9 +5,9 @@ import '../providers/academy_provider.dart';
 class ChangelogDialog extends StatelessWidget {
   final String version;
 
-  const ChangelogDialog({super.key, this.version = '1.2.4'});
+  const ChangelogDialog({super.key, this.version = '1.2.5'});
 
-  static void show(BuildContext context, {String version = '1.2.4'}) {
+  static void show(BuildContext context, {String version = '1.2.5'}) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -18,6 +18,12 @@ class ChangelogDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final changes = [
+      {
+        'icon': Icons.devices_rounded,
+        'color': const Color(0xFF0284C7),
+        'title': 'بهینه‌سازی کامل ریسپانسیو برای انواع گوشی‌ها',
+        'desc': 'انتقال نوار انتخاب استخر به ردیف مجزا زیر هدر، کنترل مقیاس فونت سیستم (به‌ویژه شیائومی HyperOS/MIUI)، اصلاح کارت‌های مالی و دکمه‌های ورزشکاران.',
+      },
       {
         'icon': Icons.sync_rounded,
         'color': const Color(0xFF10B981),

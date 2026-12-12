@@ -199,43 +199,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             ],
           ),
           actions: [
-            // Active Pool Switcher Badge
-            InkWell(
-              onTap: () => PoolSelectionDialog.show(context),
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                margin: const EdgeInsets.symmetric(vertical: 11),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0369A1).withOpacity(0.4),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFF38BDF8), width: 0.8),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.pool_rounded, color: Color(0xFF38BDF8), size: 12),
-                    const SizedBox(width: 3),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 72),
-                      child: Text(
-                        provider.activePoolName,
-                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const Icon(Icons.arrow_drop_down, color: Color(0xFF38BDF8), size: 15),
-                  ],
-                ),
-              ),
-            ),
-
             // Definitions Button (Only visible to Head Coach)
             if (isHeadCoach)
               IconButton(
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-                icon: const Icon(Icons.category_rounded, color: Color(0xFF7DD3FC), size: 20),
+                constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
+                icon: const Icon(Icons.category_rounded, color: Color(0xFF7DD3FC), size: 21),
                 tooltip: 'تعاریف پایه',
                 onPressed: () {
                   Navigator.push(
@@ -305,8 +274,67 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   ),
               ],
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
           ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(38),
+            child: InkWell(
+              onTap: () => PoolSelectionDialog.show(context),
+              child: Container(
+                height: 38,
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: const BoxDecoration(
+                  color: Color(0xFF1E293B),
+                  border: Border(
+                    top: BorderSide(color: Color(0xFF334155), width: 0.8),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.pool_rounded, color: Color(0xFF38BDF8), size: 15),
+                    const SizedBox(width: 6),
+                    const Text(
+                      'استخر فعال:',
+                      style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        provider.activePoolName,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0284C7).withOpacity(0.25),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFF38BDF8), width: 0.7),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'تغییر استخر',
+                            style: TextStyle(color: Color(0xFF7DD3FC), fontSize: 10, fontWeight: FontWeight.bold),
+                          ),
+                          SizedBox(width: 2),
+                          Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF7DD3FC), size: 14),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
 
         // Body
@@ -325,8 +353,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           type: BottomNavigationBarType.fixed,
           selectedItemColor: const Color(0xFF0284C7),
           unselectedItemColor: Colors.grey[500],
-          selectedFontSize: 12,
-          unselectedFontSize: 11,
+          selectedFontSize: 10.5,
+          unselectedFontSize: 9.5,
+          iconSize: 21,
           selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
           items: navItems,
         ),
