@@ -5,9 +5,9 @@ import '../providers/academy_provider.dart';
 class ChangelogDialog extends StatelessWidget {
   final String version;
 
-  const ChangelogDialog({super.key, this.version = '1.2.5'});
+  const ChangelogDialog({super.key, this.version = '1.2.6'});
 
-  static void show(BuildContext context, {String version = '1.2.5'}) {
+  static void show(BuildContext context, {String version = '1.2.6'}) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -18,6 +18,12 @@ class ChangelogDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final changes = [
+      {
+        'icon': Icons.nfc_rounded,
+        'color': const Color(0xFF0284C7),
+        'title': 'امکان حذف مچ‌بندهای آزمایشی در تنظیمات',
+        'desc': 'افزوده شدن کلید نمایش/مخفی‌سازی مچ‌بندهای آزمایشی (NFC-A101 و...) در تنظیمات برنامه.',
+      },
       {
         'icon': Icons.devices_rounded,
         'color': const Color(0xFF0284C7),

@@ -166,8 +166,9 @@ class AcademyProvider with ChangeNotifier {
       lowSessionsThreshold: prefs.getInt('low_sessions_threshold') ?? 2,
       cooldownMinutes: prefs.getInt('cooldown_minutes') ?? 60,
       isDemoMode: prefs.getBool('is_demo_mode') ?? true,
+      showTestWristbands: prefs.getBool('show_test_wristbands') ?? true,
       isOnboardingCompleted: prefs.getBool('onboarding_completed') ?? false,
-      appVersion: '1.2.5',
+      appVersion: '1.2.6',
       lastSeenVersion: prefs.getString('last_seen_version') ?? '',
     );
     notifyListeners();
@@ -197,6 +198,7 @@ class AcademyProvider with ChangeNotifier {
     await prefs.setInt('low_sessions_threshold', newSettings.lowSessionsThreshold);
     await prefs.setInt('cooldown_minutes', newSettings.cooldownMinutes);
     await prefs.setBool('is_demo_mode', newSettings.isDemoMode);
+    await prefs.setBool('show_test_wristbands', newSettings.showTestWristbands);
     await prefs.setBool('onboarding_completed', newSettings.isOnboardingCompleted);
     await prefs.setString('last_seen_version', newSettings.lastSeenVersion);
     notifyListeners();
@@ -209,6 +211,13 @@ class AcademyProvider with ChangeNotifier {
     if (dontShowAgain) {
       await prefs.setBool('hide_changelog_permanently', true);
     }
+    notifyListeners();
+  }
+
+  Future<void> setShowTestWristbands(bool value) async {
+    _settings.showTestWristbands = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('show_test_wristbands', value);
     notifyListeners();
   }
 

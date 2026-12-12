@@ -364,49 +364,51 @@ class _ScannerScreenState extends State<ScannerScreen> {
             ),
             const SizedBox(height: 18),
 
-            // Quick Virtual Test Wristbands Section
-            const Text(
-              'مچ‌بندهای آزمایشی (جهت تست بدون کارت فیزیکی):',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF334155)),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _buildTestWristbandChip(
-                  name: 'علی رضوانی (مجاز)',
-                  uid: 'NFC-A101',
-                  color: const Color(0xFF10B981),
-                  icon: Icons.check_circle_outline_rounded,
-                ),
-                _buildTestWristbandChip(
-                  name: 'مهدی کاظمی (دارای بدهی)',
-                  uid: 'NFC-B202',
-                  color: const Color(0xFFF59E0B),
-                  icon: Icons.warning_amber_rounded,
-                ),
-                _buildTestWristbandChip(
-                  name: 'سینا مرادی (جلسه آخر)',
-                  uid: 'NFC-C303',
-                  color: Colors.deepOrange,
-                  icon: Icons.timer_outlined,
-                ),
-                _buildTestWristbandChip(
-                  name: 'پوریا عباسی (اتمام دوره)',
-                  uid: 'NFC-D404',
-                  color: const Color(0xFFEF4444),
-                  icon: Icons.block_rounded,
-                ),
-                _buildTestWristbandChip(
-                  name: 'کارت خام / ناشناخته',
-                  uid: 'NFC-UNKNOWN',
-                  color: Colors.grey,
-                  icon: Icons.help_outline_rounded,
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
+            // Quick Virtual Test Wristbands Section (can be hidden in Settings)
+            if (provider.settings.showTestWristbands) ...[
+              const Text(
+                'مچ‌بندهای آزمایشی (جهت تست بدون کارت فیزیکی):',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF334155)),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _buildTestWristbandChip(
+                    name: 'علی رضوانی (مجاز)',
+                    uid: 'NFC-A101',
+                    color: const Color(0xFF10B981),
+                    icon: Icons.check_circle_outline_rounded,
+                  ),
+                  _buildTestWristbandChip(
+                    name: 'مهدی کاظمی (دارای بدهی)',
+                    uid: 'NFC-B202',
+                    color: const Color(0xFFF59E0B),
+                    icon: Icons.warning_amber_rounded,
+                  ),
+                  _buildTestWristbandChip(
+                    name: 'سینا مرادی (جلسه آخر)',
+                    uid: 'NFC-C303',
+                    color: Colors.deepOrange,
+                    icon: Icons.timer_outlined,
+                  ),
+                  _buildTestWristbandChip(
+                    name: 'پوریا عباسی (اتمام دوره)',
+                    uid: 'NFC-D404',
+                    color: const Color(0xFFEF4444),
+                    icon: Icons.block_rounded,
+                  ),
+                  _buildTestWristbandChip(
+                    name: 'کارت خام / ناشناخته',
+                    uid: 'NFC-UNKNOWN',
+                    color: Colors.grey,
+                    icon: Icons.help_outline_rounded,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+            ],
 
             // Manual UID Input & Forgotten Card Button
             Row(

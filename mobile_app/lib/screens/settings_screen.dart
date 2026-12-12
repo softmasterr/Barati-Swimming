@@ -40,6 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late String _smsProvider;
   late bool _autoSync;
   late bool _isDemoMode;
+  late bool _showTestWristbands;
 
   bool _isTestingServer = false;
   bool _isTestingSms = false;
@@ -89,6 +90,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _smsProvider = settings.smsProvider;
     _autoSync = settings.autoSync;
     _isDemoMode = settings.isDemoMode;
+    _showTestWristbands = settings.showTestWristbands;
   }
 
   @override
@@ -138,6 +140,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       cooldownMinutes: cooldown,
       autoSync: _autoSync,
       isDemoMode: _isDemoMode,
+      showTestWristbands: _showTestWristbands,
       isOnboardingCompleted: provider.settings.isOnboardingCompleted,
       appVersion: provider.settings.appVersion,
       lastSeenVersion: provider.settings.lastSeenVersion,
@@ -1473,6 +1476,54 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           value: _isDemoMode,
                           activeColor: Colors.orange,
                           onChanged: _handleDemoModeToggle,
+                        ),
+                      ],
+                    ),
+                    const Divider(height: 20),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0284C7).withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(Icons.nfc_rounded, color: Color(0xFF0284C7), size: 22),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'نمایش مچ‌بندهای آزمایشی در صفحه تردد',
+                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                              ),
+                              SizedBox(height: 2),
+                              Text(
+                                'با خاموش کردن این گزینه، دکمه‌های تست مچ‌بند (NFC-A101 و...) از صفحه اسکنر حذف می‌شوند',
+                                style: TextStyle(color: Colors.grey, fontSize: 11),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Switch(
+                          value: _showTestWristbands,
+                          activeColor: const Color(0xFF0284C7),
+                          onChanged: (val) {
+                            setState(() => _showTestWristbands = val);
+                            context.read<AcademyProvider>().setShowTestWristbands(val);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  val
+                                      ? 'مچ‌بندهای آزمایشی در صفحه تردد نمایش داده می‌شوند'
+                                      : 'مچ‌بندهای آزمایشی از صفحه تردد حذف شدند',
+                                ),
+                                backgroundColor: const Color(0xFF0284C7),
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),

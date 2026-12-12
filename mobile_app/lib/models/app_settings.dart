@@ -32,6 +32,7 @@ class AppSettings {
 
   // App States
   bool isDemoMode;
+  bool showTestWristbands;
   bool isOnboardingCompleted;
   String appVersion;
   String lastSeenVersion;
@@ -57,8 +58,9 @@ class AppSettings {
     this.lowSessionsThreshold = 2,
     this.cooldownMinutes = 60,
     this.isDemoMode = true,
+    this.showTestWristbands = true,
     this.isOnboardingCompleted = false,
-    this.appVersion = '1.2.5',
+    this.appVersion = '1.2.6',
     this.lastSeenVersion = '',
   }) : registeredPools = registeredPools ?? [
           'استخر مرکزی براتی',
