@@ -268,6 +268,27 @@ export class TransactionRepository {
     });
   }
 
+  findAll({ limit = 200, offset = 0, type = null } = {}) {
+    const safeLimit = Math.min(Math.max(Number(limit) || 200, 1), 1000);
+    const safeOffset = Math.max(Number(offset) || 0, 0);
+    let rows;
+    if (type && ['income', 'expense', 'coach_payout'].includes(type)) {
+      rows = this.db.prepare(`
+        SELECT * FROM transactions
+        WHERE type = ?
+        ORDER BY synced_at DESC, date DESC
+        LIMIT ? OFFSET ?
+      `).all(type, safeLimit, safeOffset);
+    } else {
+      rows = this.db.prepare(`
+        SELECT * FROM transactions
+        ORDER BY synced_at DESC, date DESC
+        LIMIT ? OFFSET ?
+      `).all(safeLimit, safeOffset);
+    }
+    return rows.map((r) => this._mapRow(r));
+  }
+
   delete(schoolId, id) {
     if (typeof schoolId !== 'string' || !schoolId.trim() || typeof id !== 'string' || !id.trim()) {
       return false;

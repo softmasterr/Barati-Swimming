@@ -613,11 +613,13 @@
       <!-- Tabs Navigation -->
       <div class="tabs-nav">
         <button class="tab-btn active" onclick="switchTab('licenses')">مدیریت لایسنس مدارس شنا</button>
-        <button class="tab-btn" onclick="switchTab('athletes')">شناگران و ورزشکاران همگام‌شده</button>
-        <button class="tab-btn" onclick="switchTab('coaches')">مربیان و اساتید شنا</button>
-        <button class="tab-btn" onclick="switchTab('attendance')">سوابق تردد و ورود به استخر</button>
-        <button class="tab-btn" onclick="switchTab('audit')">لاگ‌های امنیتی و ممیزی (Audit Trail)</button>
-        <button class="tab-btn" onclick="switchTab('crypto')">مخزن رمزنگاری پایگاه‌داده (AES-256 Vault)</button>
+        <button class="tab-btn" onclick="switchTab('accounting')">💰 حسابداری و دفتر مالی</button>
+        <button class="tab-btn" onclick="switchTab('attendance')">📋 گزارش تردد و ورود</button>
+        <button class="tab-btn" onclick="switchTab('sms')">📩 ارسال و گزارش پیامک</button>
+        <button class="tab-btn" onclick="switchTab('athletes')">شناگران و ورزشکاران</button>
+        <button class="tab-btn" onclick="switchTab('coaches')">مربیان و اساتید</button>
+        <button class="tab-btn" onclick="switchTab('audit')">لاگ‌های امنیتی</button>
+        <button class="tab-btn" onclick="switchTab('crypto')">مخزن رمزنگاری</button>
       </div>
 
       <!-- Tab 1: Licenses Management -->
@@ -687,7 +689,10 @@
         <div class="card">
           <div class="card-header">
             <div class="card-title">سوابق ورود و خروج با کارت NFC استخر</div>
-            <button class="btn-outline" onclick="loadAttendance()">بروزرسانی ترددها</button>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-outline" onclick="exportAttendanceCsv()">📥 خروجی اکسل (CSV)</button>
+              <button class="btn-outline" onclick="loadAttendance()">بروزرسانی ترددها</button>
+            </div>
           </div>
           <div class="table-responsive">
             <table>
@@ -704,6 +709,131 @@
               <tbody id="attendance-table-body">
                 <tr>
                   <td colspan="6" style="text-align: center; color: var(--text-muted);">در حال بارگذاری سوابق تردد...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Accounting & Finance -->
+      <div id="tab-accounting" class="tab-content" style="display: none;">
+        <div class="stats-grid" style="margin-bottom: 18px;">
+          <div class="stat-card">
+            <div class="stat-label">کل درآمد شهریه‌ها</div>
+            <div class="stat-value" id="acc-income" style="color: #10b981;">۰ ت</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">مخارج و اجاره استخر</div>
+            <div class="stat-value" id="acc-expense" style="color: #ef4444;">۰ ت</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">دستمزد پرداختی مربیان</div>
+            <div class="stat-value" id="acc-coach" style="color: #f59e0b;">۰ ت</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">سود خالص (تراز)</div>
+            <div class="stat-value" id="acc-net" style="color: #38bdf8;">۰ ت</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 18px;">
+          <div class="card-header">
+            <div class="card-title">➕ ثبت تراکنش مالی جدید (از پنل وب)</div>
+            <span id="acc-debts-badge" style="font-size:12px; color:#f87171;">کل مطالبات بدهی: ۰ ت</span>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px; padding:14px;">
+            <select id="tx-type" class="form-input">
+              <option value="expense">هزینه / اجاره استخر</option>
+              <option value="income">دریافت شهریه / درآمد</option>
+              <option value="coach_payout">تسویه دستمزد مربی</option>
+            </select>
+            <input id="tx-title" class="form-input" placeholder="عنوان (مثلاً: اجاره سانس استخر مرکزی)" />
+            <input id="tx-amount" type="number" class="form-input" placeholder="مبلغ به تومان" />
+            <input id="tx-method" class="form-input" placeholder="روش پرداخت (کارتخوان / کارت‌به‌کارت)" value="کارت‌به‌کارت / پنل وب" />
+            <button class="btn-primary" onclick="submitNewTransaction()">ثبت در دفتر مالی</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">دفتر روزنامه تراکنش‌های مالی</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="tx-filter-type" class="form-input" style="width:auto; padding:6px 10px;" onchange="loadTransactions()">
+                <option value="">همه تراکنش‌ها</option>
+                <option value="income">فقط درآمدها</option>
+                <option value="expense">فقط هزینه‌ها</option>
+                <option value="coach_payout">فقط دستمزد مربیان</option>
+              </select>
+              <button class="btn-outline" onclick="exportTransactionsCsv()">📥 خروجی اکسل (CSV)</button>
+              <button class="btn-outline" onclick="loadTransactions()">بروزرسانی</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>تاریخ</th>
+                  <th>نوع</th>
+                  <th>شرح تراکنش</th>
+                  <th>مبلغ (تومان)</th>
+                  <th>روش پرداخت</th>
+                  <th>ثبت‌کننده</th>
+                </tr>
+              </thead>
+              <tbody id="transactions-table-body">
+                <tr>
+                  <td colspan="6" style="text-align: center; color: var(--text-muted);">در حال بارگذاری تراکنش‌های مالی...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: SMS Center -->
+      <div id="tab-sms" class="tab-content" style="display: none;">
+        <div class="card" style="margin-bottom: 18px;">
+          <div class="card-header">
+            <div class="card-title">📩 ارسال پیامک تکی یا گروهی به اولیاء و شناگران</div>
+          </div>
+          <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+              <select id="sms-mode" class="form-input" onchange="toggleSmsMode()">
+                <option value="single">ارسال تکی به شماره دلخواه</option>
+                <option value="debtors">یادآوری گروهی به همه بدهکاران</option>
+                <option value="low_sessions">یادآوری گروهی به ورزشکاران با مانده ۲ جلسه یا کمتر</option>
+              </select>
+              <input id="sms-phone" class="form-input" placeholder="شماره موبایل گیرنده (مثلاً 09121234567)" />
+              <input id="sms-recipient-name" class="form-input" placeholder="نام گیرنده (اختیاری)" />
+            </div>
+            <textarea id="sms-message" rows="3" class="form-input" placeholder="متن پیامک... (متغیرهای مجاز در ارسال گروهی: {name} ، {sessions} ، {debt})">اولیاء گرامی، با احترام یادآوری می‌گردد دوره آموزشی فرزند شما {name} نیاز به پیگیری/تمدید دارد. آکادمی شنای براتی</textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <span style="font-size:12px; color:var(--text-muted);">متغیرهای هوشمند: {name} (نام شناگر) • {sessions} (مانده جلسات) • {debt} (مبلغ بدهی)</span>
+              <button class="btn-primary" onclick="submitSendSms()">🚀 ارسال پیامک</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">تاریخچه پیامک‌های ارسالی</div>
+            <button class="btn-outline" onclick="loadSmsLogs()">بروزرسانی گزارش</button>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>زمان</th>
+                  <th>گیرنده</th>
+                  <th>رویداد</th>
+                  <th>متن پیامک</th>
+                  <th>وضعیت</th>
+                </tr>
+              </thead>
+              <tbody id="sms-table-body">
+                <tr>
+                  <td colspan="5" style="text-align: center; color: var(--text-muted);">در حال بارگذاری گزارش پیامک‌ها...</td>
                 </tr>
               </tbody>
             </table>
@@ -1328,6 +1458,8 @@
       loadAthletes();
       loadCoaches();
       loadAttendance();
+      loadTransactions();
+      loadSmsLogs();
       loadAuditLogs();
     }
 
@@ -1611,6 +1743,181 @@
         }).join('');
       } catch {
         tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--danger);">خطا در بارگذاری لاگ‌ها</td></tr>';
+      }
+    }
+
+    let cachedTransactions = [];
+    let cachedAttendance = [];
+
+    async function loadTransactions() {
+      try {
+        const filterType = document.getElementById('tx-filter-type')?.value || '';
+        const url = filterType ? `/api/admin/transactions?type=${encodeURIComponent(filterType)}` : '/api/admin/transactions';
+        const res = await fetch(url, {
+          headers: { 'Authorization': `Bearer ${currentSessionToken}` }
+        });
+        if (!res.ok) return;
+        const { transactions, summary } = await res.json();
+        cachedTransactions = transactions || [];
+
+        if (summary) {
+          document.getElementById('acc-income').textContent = Number(summary.totalIncome || 0).toLocaleString('fa-IR') + ' ت';
+          document.getElementById('acc-expense').textContent = Number(summary.totalExpenses || 0).toLocaleString('fa-IR') + ' ت';
+          document.getElementById('acc-coach').textContent = Number(summary.totalCoachPayouts || 0).toLocaleString('fa-IR') + ' ت';
+          document.getElementById('acc-net').textContent = Number(summary.netProfit || 0).toLocaleString('fa-IR') + ' ت';
+          document.getElementById('acc-debts-badge').textContent = `کل مطالبات بدهی: ${Number(summary.totalDebts || 0).toLocaleString('fa-IR')} ت (${summary.debtorsCount || 0} نفر)`;
+        }
+
+        const tbody = document.getElementById('transactions-table-body');
+        if (!transactions || transactions.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">هیچ تراکنش مالی ثبت نشده است.</td></tr>';
+          return;
+        }
+        const typeMap = {
+          income: '<span class="badge badge-active">دریافت شهریه</span>',
+          expense: '<span class="badge badge-revoked">هزینه استخر</span>',
+          coach_payout: '<span class="badge badge-expired">دستمزد مربی</span>',
+        };
+        tbody.innerHTML = transactions.map(tx => `
+          <tr>
+            <td>${escapeHtml(tx.date)}</td>
+            <td>${typeMap[tx.type] || escapeHtml(tx.type)}</td>
+            <td><strong>${escapeHtml(tx.title)}</strong></td>
+            <td style="font-weight:bold; color:${tx.type === 'income' ? '#10b981' : '#f87171'};">${Number(tx.amount || 0).toLocaleString('fa-IR')}</td>
+            <td>${escapeHtml(tx.method)}</td>
+            <td>${escapeHtml(tx.author)}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error('Error loading transactions:', err);
+      }
+    }
+
+    async function submitNewTransaction() {
+      const type = document.getElementById('tx-type').value;
+      const title = document.getElementById('tx-title').value.trim();
+      const amount = Number(document.getElementById('tx-amount').value);
+      const method = document.getElementById('tx-method').value.trim();
+      if (!title || !amount || amount <= 0) {
+        alert('لطفاً عنوان و مبلغ معتبر وارد کنید.');
+        return;
+      }
+      try {
+        const res = await fetch('/api/admin/transactions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${currentSessionToken}`
+          },
+          body: JSON.stringify({ type, title, amount, method })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          document.getElementById('tx-title').value = '';
+          document.getElementById('tx-amount').value = '';
+          alert(data.message || 'تراکنش ثبت شد.');
+          loadTransactions();
+        } else {
+          alert(data.message || 'خطا در ثبت تراکنش');
+        }
+      } catch (err) {
+        alert('خطا در ارتباط با سرور');
+      }
+    }
+
+    function downloadCsv(filename, headers, rows) {
+      const bom = '\uFEFF';
+      const csv = bom + [headers.join(','), ...rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function exportTransactionsCsv() {
+      if (!cachedTransactions.length) return alert('تراکنشی برای خروجی وجود ندارد.');
+      downloadCsv(
+        'barati-accounting.csv',
+        ['تاریخ', 'نوع', 'عنوان', 'مبلغ', 'روش پرداخت', 'ثبت‌کننده'],
+        cachedTransactions.map(t => [t.date, t.type, t.title, t.amount, t.method, t.author])
+      );
+    }
+
+    async function exportAttendanceCsv() {
+      try {
+        const res = await fetch('/api/admin/attendance?limit=500', {
+          headers: { 'Authorization': `Bearer ${currentSessionToken}` }
+        });
+        if (!res.ok) return;
+        const { logs } = await res.json();
+        if (!logs || !logs.length) return alert('سابقه ترددی برای خروجی وجود ندارد.');
+        downloadCsv(
+          'barati-attendance.csv',
+          ['زمان تردد', 'نام شناگر', 'شناسه مدرسه', 'مربی', 'مانده جلسات', 'وضعیت'],
+          logs.map(l => [l.time, l.athleteName, l.schoolId, l.coachName, l.sessionsLeft, l.status])
+        );
+      } catch (_) {}
+    }
+
+    function toggleSmsMode() {
+      const mode = document.getElementById('sms-mode').value;
+      const isSingle = mode === 'single';
+      document.getElementById('sms-phone').style.display = isSingle ? 'block' : 'none';
+      document.getElementById('sms-recipient-name').style.display = isSingle ? 'block' : 'none';
+    }
+
+    async function loadSmsLogs() {
+      try {
+        const res = await fetch('/api/admin/sms-logs', {
+          headers: { 'Authorization': `Bearer ${currentSessionToken}` }
+        });
+        if (!res.ok) return;
+        const { logs } = await res.json();
+        const tbody = document.getElementById('sms-table-body');
+        if (!logs || logs.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">هنوز پیامکی از پنل وب ثبت نشده است.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = logs.map(l => `
+          <tr>
+            <td>${escapeHtml(l.createdAt)}</td>
+            <td><strong>${escapeHtml(l.recipientName)}</strong><br/><span style="font-size:11px; color:var(--text-muted);">${escapeHtml(l.phone)}</span></td>
+            <td>${escapeHtml(l.eventType)}</td>
+            <td style="max-width:340px;">${escapeHtml(l.message)}</td>
+            <td><span class="badge badge-active">${escapeHtml(l.status)}</span></td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error('Error loading SMS logs:', err);
+      }
+    }
+
+    async function submitSendSms() {
+      const mode = document.getElementById('sms-mode').value;
+      const phone = document.getElementById('sms-phone').value.trim();
+      const recipientName = document.getElementById('sms-recipient-name').value.trim();
+      const message = document.getElementById('sms-message').value.trim();
+      if (!message) return alert('متن پیامک الزامی است.');
+      if (mode === 'single' && !phone) return alert('شماره موبایل گیرنده الزامی است.');
+      try {
+        const res = await fetch('/api/admin/sms/send', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${currentSessionToken}`
+          },
+          body: JSON.stringify({ mode, phone, recipientName, message })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          alert(data.message || 'پیامک ارسال شد.');
+          loadSmsLogs();
+        } else {
+          alert(data.message || 'خطا در ارسال پیامک');
+        }
+      } catch (err) {
+        alert('خطا در ارتباط با سرور');
       }
     }
 

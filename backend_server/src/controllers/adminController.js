@@ -13,6 +13,8 @@ import { licenseRepo } from '../db/repositories/licenseRepo.js';
 import { athleteRepo } from '../db/repositories/athleteRepo.js';
 import { attendanceRepo } from '../db/repositories/attendanceRepo.js';
 import { coachRepo } from '../db/repositories/coachRepo.js';
+import { transactionRepo } from '../db/repositories/transactionRepo.js';
+import { smsLogRepo } from '../db/repositories/smsLogRepo.js';
 import { getClientIp } from '../middleware/rateLimiter.js';
 
 // Configure TOTP window (allow 1 step before/after for clock drift)
@@ -659,6 +661,209 @@ export class AdminController {
       const offset = parseInt(req.query.offset || '0', 10);
       const coaches = coachRepo.findAll({ limit, offset });
       return res.status(200).json({ status: 'success', coaches });
+    } catch (err) {
+      return res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
+    }
+  };
+
+  /**
+   * List Financial Transactions + Accounting KPI Summary (Web Panel Accounting)
+   */
+  listTransactions = (req, res) => {
+    try {
+      const limit = Math.min(parseInt(req.query.limit || '500', 10), 1000);
+      const offset = parseInt(req.query.offset || '0', 10);
+      const type = req.query.type || null;
+
+      const allTransactions = transactionRepo.findAll({ limit: 1000, offset: 0 });
+      const transactions = type ? allTransactions.filter((t) => t.type === type).slice(offset, offset + limit) : allTransactions.slice(offset, offset + limit);
+
+      let totalIncome = 0;
+      let totalExpenses = 0;
+      let totalCoachPayouts = 0;
+      for (const tx of allTransactions) {
+        if (tx.type === 'income') totalIncome += tx.amount;
+        else if (tx.type === 'expense') totalExpenses += tx.amount;
+        else if (tx.type === 'coach_payout') totalCoachPayouts += tx.amount;
+      }
+
+      const athletes = athleteRepo.findAll({ limit: 1000, offset: 0 });
+      const debtors = athletes.filter((a) => (Number(a.debt) || 0) > 0);
+      const totalDebts = debtors.reduce((sum, a) => sum + (Number(a.debt) || 0), 0);
+
+      return res.status(200).json({
+        status: 'success',
+        transactions,
+        summary: {
+          totalIncome,
+          totalExpenses,
+          totalCoachPayouts,
+          netProfit: totalIncome - totalExpenses - totalCoachPayouts,
+          totalDebts,
+          debtorsCount: debtors.length,
+        },
+      });
+    } catch (err) {
+      return res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
+    }
+  };
+
+  /**
+   * Create a new Financial Transaction from Web Panel
+   */
+  createTransaction = (req, res) => {
+    try {
+      const { schoolId, type, title, amount, method, date } = req.body || {};
+      const validTypes = ['income', 'expense', 'coach_payout'];
+      if (!type || !validTypes.includes(type)) {
+        return res.status(400).json({ error: 'VALIDATION_FAILED', message: 'نوع تراکنش نامعتبر است (income, expense, coach_payout).' });
+      }
+      if (!title || !String(title).trim()) {
+        return res.status(400).json({ error: 'VALIDATION_FAILED', message: 'عنوان تراکنش الزامی است.' });
+      }
+      const numAmount = Number(amount);
+      if (!Number.isFinite(numAmount) || numAmount <= 0) {
+        return res.status(400).json({ error: 'VALIDATION_FAILED', message: 'مبلغ تراکنش باید عددی بزرگ‌تر از صفر باشد.' });
+      }
+
+      // Resolve schoolId from existing licenses or default
+      let resolvedSchoolId = schoolId && String(schoolId).trim();
+      if (!resolvedSchoolId) {
+        const licenses = licenseRepo.findAll();
+        resolvedSchoolId = licenses.length > 0 ? licenses[0].schoolId : 'barati-pool';
+      }
+
+      const txId = `web-tx-${Date.now()}`;
+      const txDate = (date && String(date).trim()) || new Date().toLocaleDateString('fa-IR');
+      transactionRepo.create(resolvedSchoolId, {
+        id: txId,
+        date: txDate,
+        type,
+        title: String(title).trim(),
+        amount: numAmount,
+        method: method ? String(method).trim() : 'پنل وب',
+        author: req.admin?.username || 'مدیر وب',
+      });
+
+      adminRepo.recordAuditLog({
+        adminUsername: req.admin.username,
+        action: 'CREATE_TRANSACTION',
+        targetId: txId,
+        ipAddress: getClientIp(req),
+        userAgent: req.headers['user-agent'] || '',
+        details: { type, title, amount: numAmount },
+        status: 'SUCCESS',
+      });
+
+      return res.status(201).json({
+        status: 'SUCCESS',
+        message: 'تراکنش مالی با موفقیت در دفتر روزنامه ثبت شد.',
+        id: txId,
+      });
+    } catch (err) {
+      return res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
+    }
+  };
+
+  /**
+   * List SMS Dispatch Logs (Web Panel SMS Center)
+   */
+  listSmsLogs = (req, res) => {
+    try {
+      const limit = Math.min(parseInt(req.query.limit || '200', 10), 500);
+      const offset = parseInt(req.query.offset || '0', 10);
+      const logs = smsLogRepo.findAll({ limit, offset });
+      return res.status(200).json({ status: 'success', logs });
+    } catch (err) {
+      return res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
+    }
+  };
+
+  /**
+   * Send Single or Bulk SMS from Web Panel (Kavenegar / IPPanel or Logged)
+   */
+  sendSms = async (req, res) => {
+    try {
+      const { mode = 'single', phone, recipientName, message } = req.body || {};
+      if (!message || !String(message).trim()) {
+        return res.status(400).json({ error: 'VALIDATION_FAILED', message: 'متن پیامک نمی‌تواند خالی باشد.' });
+      }
+
+      const targets = [];
+      if (mode === 'debtors') {
+        const athletes = athleteRepo.findAll({ limit: 1000, offset: 0 });
+        for (const a of athletes) {
+          if ((Number(a.debt) || 0) > 0 && a.phone) {
+            targets.push({ phone: a.phone, name: a.name, eventType: 'یادآوری بدهی (وب)', debt: a.debt, sessions: a.remainingSessions });
+          }
+        }
+      } else if (mode === 'low_sessions') {
+        const athletes = athleteRepo.findAll({ limit: 1000, offset: 0 });
+        for (const a of athletes) {
+          if ((Number(a.remainingSessions) || 0) <= 2 && a.phone) {
+            targets.push({ phone: a.phone, name: a.name, eventType: 'یادآوری تمدید دوره (وب)', debt: a.debt, sessions: a.remainingSessions });
+          }
+        }
+      } else {
+        if (!phone || !String(phone).trim()) {
+          return res.status(400).json({ error: 'VALIDATION_FAILED', message: 'شماره موبایل گیرنده الزامی است.' });
+        }
+        targets.push({ phone: String(phone).trim(), name: recipientName ? String(recipientName).trim() : 'گیرنده دستی', eventType: 'پیامک دستی (وب)' });
+      }
+
+      if (targets.length === 0) {
+        return res.status(200).json({ status: 'SUCCESS', sentCount: 0, message: 'هیچ مخاطب واجد شرایطی یافت نشد.' });
+      }
+
+      const smsApiKey = process.env.SMS_API_KEY || '';
+      const smsProvider = (process.env.SMS_PROVIDER || 'log_only').toLowerCase();
+      const smsSender = process.env.SMS_SENDER_LINE || '10008585';
+      const createdLogs = [];
+
+      for (const t of targets) {
+        const rendered = String(message)
+          .replaceAll('{name}', t.name || '')
+          .replaceAll('{sessions}', String(t.sessions ?? ''))
+          .replaceAll('{debt}', Number(t.debt || 0).toLocaleString('fa-IR'));
+
+        let status = 'ثبت‌شده (بدون وب‌سرویس پیامک)';
+        if (smsApiKey && smsProvider === 'kavenegar') {
+          try {
+            const url = `https://api.kavenegar.com/v1/${encodeURIComponent(smsApiKey)}/sms/send.json?receptor=${encodeURIComponent(t.phone)}&sender=${encodeURIComponent(smsSender)}&message=${encodeURIComponent(rendered)}`;
+            const resp = await fetch(url);
+            status = resp.ok ? 'ارسال شده (کاوه‌نگار)' : `خطای درگاه (${resp.status})`;
+          } catch (_) {
+            status = 'خطای اتصال به درگاه';
+          }
+        }
+
+        const log = smsLogRepo.create({
+          phone: t.phone,
+          recipientName: t.name,
+          eventType: t.eventType,
+          message: rendered,
+          provider: smsApiKey ? smsProvider : 'web_panel',
+          status,
+        });
+        createdLogs.push(log);
+      }
+
+      adminRepo.recordAuditLog({
+        adminUsername: req.admin.username,
+        action: 'SEND_SMS',
+        targetId: mode,
+        ipAddress: getClientIp(req),
+        userAgent: req.headers['user-agent'] || '',
+        details: { mode, count: createdLogs.length },
+        status: 'SUCCESS',
+      });
+
+      return res.status(200).json({
+        status: 'SUCCESS',
+        sentCount: createdLogs.length,
+        message: `${createdLogs.length} پیامک با موفقیت پردازش و ثبت شد.${!smsApiKey ? ' (برای ارسال واقعی، SMS_API_KEY را در تنظیمات سرور لیارا وارد کنید)' : ''}`,
+        logs: createdLogs,
+      });
     } catch (err) {
       return res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
     }
