@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/academy_provider.dart';
 import '../models/athlete.dart';
 import '../utils/jalali_helper.dart';
+import '../utils/currency_input_formatter.dart';
 
 class NewCardDetectedDialog extends StatelessWidget {
   final String uid;
@@ -172,6 +173,7 @@ class NewCardDetectedDialog extends StatelessWidget {
                     TextField(
                       controller: initialPaidCtrl,
                       keyboardType: TextInputType.number,
+                      inputFormatters: [ThousandsSeparatorInputFormatter()],
                       decoration: const InputDecoration(labelText: 'مبلغ پرداختی علی‌الحساب (تومان)', isDense: true),
                     ),
                     const SizedBox(height: 10),
@@ -221,7 +223,7 @@ class NewCardDetectedDialog extends StatelessWidget {
                     final phone = phoneCtrl.text.trim();
                     if (name.isEmpty || phone.isEmpty) return;
 
-                    final paid = int.tryParse(initialPaidCtrl.text.trim()) ?? 0;
+                    final paid = parseCurrency(initialPaidCtrl.text);
                     provider.registerAthlete(
                       name: name,
                       phone: phone,

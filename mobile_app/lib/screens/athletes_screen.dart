@@ -6,6 +6,7 @@ import '../models/athlete.dart';
 import '../models/coach.dart';
 import '../widgets/recharge_athlete_dialog.dart';
 import '../utils/jalali_helper.dart';
+import '../utils/currency_input_formatter.dart';
 
 class AthletesScreen extends StatefulWidget {
   const AthletesScreen({super.key});
@@ -111,6 +112,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                     TextField(
                       controller: initialPaidCtrl,
                       keyboardType: TextInputType.number,
+                      inputFormatters: [ThousandsSeparatorInputFormatter()],
                       decoration: const InputDecoration(labelText: 'مبلغ پرداختی علی‌الحساب (تومان)', isDense: true),
                     ),
                     const SizedBox(height: 10),
@@ -179,7 +181,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                     final phone = phoneCtrl.text.trim();
                     if (name.isEmpty || phone.isEmpty) return;
 
-                    final paid = int.tryParse(initialPaidCtrl.text.trim()) ?? 0;
+                    final paid = parseCurrency(initialPaidCtrl.text);
                     provider.registerAthlete(
                       name: name,
                       phone: phone,
@@ -255,7 +257,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
   }
 
   void _showPaymentDialog(Athlete athlete) {
-    final amountCtrl = TextEditingController(text: athlete.debt > 0 ? athlete.debt.toString() : '');
+    final amountCtrl = TextEditingController(text: athlete.debt > 0 ? formatCurrencyInput(athlete.debt) : '');
     final noteCtrl = TextEditingController();
     String method = 'کارتخوان پوز استخر';
     final provider = context.read<AcademyProvider>();
@@ -277,11 +279,13 @@ class _AthletesScreenState extends State<AthletesScreen> {
                   TextField(
                     controller: amountCtrl,
                     keyboardType: TextInputType.number,
+                    inputFormatters: [ThousandsSeparatorInputFormatter()],
                     decoration: const InputDecoration(labelText: 'مبلغ دریافتی (تومان)', isDense: true),
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     value: method,
+                    isExpanded: true,
                     decoration: const InputDecoration(labelText: 'روش پرداخت', isDense: true),
                     items: const [
                       DropdownMenuItem(value: 'کارتخوان پوز استخر', child: Text('کارتخوان پوز استخر')),
@@ -302,7 +306,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF10B981), foregroundColor: Colors.white),
                   onPressed: () {
-                    final amount = int.tryParse(amountCtrl.text.trim()) ?? 0;
+                    final amount = parseCurrency(amountCtrl.text);
                     if (amount > 0) {
                       provider.recordPayment(athlete.id, amount, method, noteCtrl.text.trim());
                       Navigator.pop(ctx);

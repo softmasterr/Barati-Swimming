@@ -7,6 +7,7 @@ import '../models/definition_item.dart';
 import '../services/sms_service.dart';
 import '../widgets/changelog_dialog.dart';
 import '../widgets/pool_selection_dialog.dart';
+import '../utils/currency_input_formatter.dart';
 import 'onboarding_screen.dart';
 import 'login_screen.dart';
 
@@ -473,7 +474,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final isEditing = item != null;
     final titleCtrl = TextEditingController(text: isEditing ? item.title : '');
     final sessionsCtrl = TextEditingController(text: isEditing ? (item.sessions?.toString() ?? '12') : '12');
-    final priceCtrl = TextEditingController(text: isEditing ? (item.price?.toString() ?? '2800000') : '2800000');
+    final priceCtrl = TextEditingController(
+      text: formatCurrencyInput(isEditing ? (item.price ?? 2800000) : 2800000),
+    );
     final codeCtrl = TextEditingController(text: isEditing ? item.code : '');
     final descCtrl = TextEditingController(text: isEditing ? (item.description ?? '') : '');
     final provider = context.read<AcademyProvider>();
@@ -531,6 +534,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: TextField(
                         controller: priceCtrl,
                         keyboardType: TextInputType.number,
+                        inputFormatters: [ThousandsSeparatorInputFormatter()],
                         decoration: InputDecoration(
                           labelText: 'شهریه دوره (تومان) *',
                           hintText: '۲,۸۰۰,۰۰۰',
@@ -580,7 +584,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 if (title.isEmpty) return;
 
                 final sessions = int.tryParse(sessionsCtrl.text.trim()) ?? 12;
-                final price = int.tryParse(priceCtrl.text.trim()) ?? 0;
+                final price = parseCurrency(priceCtrl.text);
                 final code = codeCtrl.text.trim().isNotEmpty
                     ? codeCtrl.text.trim()
                     : 'PKG-${DateTime.now().millisecondsSinceEpoch % 1000}';

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:provider/provider.dart';
 import '../providers/academy_provider.dart';
 import '../models/coach.dart';
+import '../utils/currency_input_formatter.dart';
 
 class CoachesScreen extends StatelessWidget {
   const CoachesScreen({super.key});
@@ -13,7 +14,11 @@ class CoachesScreen extends StatelessWidget {
     final specialtyCtrl = TextEditingController(text: isEditing ? coach.specialty : '');
     final phoneCtrl = TextEditingController(text: isEditing ? coach.phone : '');
     String selectedModelType = isEditing ? coach.modelType : 'percentage';
-    final modelValCtrl = TextEditingController(text: isEditing ? coach.modelVal.toString() : '35');
+    final modelValCtrl = TextEditingController(
+      text: isEditing
+          ? (coach.modelType == 'percentage' ? coach.modelVal.toString() : formatCurrencyInput(coach.modelVal))
+          : '35',
+    );
     final provider = context.read<AcademyProvider>();
 
     showDialog(
@@ -76,6 +81,7 @@ class CoachesScreen extends StatelessWidget {
                   const SizedBox(height: 6),
                   DropdownButtonFormField<String>(
                     value: selectedModelType,
+                    isExpanded: true,
                     decoration: InputDecoration(
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -83,27 +89,45 @@ class CoachesScreen extends StatelessWidget {
                     items: const [
                       DropdownMenuItem(
                         value: 'percentage',
-                        child: Text('درصدی از شهریه شاگردان (%)'),
+                        child: Text(
+                          'درصدی از شهریه شاگردان (%)',
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          style: TextStyle(fontSize: 13),
+                        ),
                       ),
                       DropdownMenuItem(
                         value: 'per_session',
-                        child: Text('حق‌الزحمه به ازای هر سانس / جلسه (تومان)'),
+                        child: Text(
+                          'حق‌الزحمه هر سانس / جلسه (تومان)',
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          style: TextStyle(fontSize: 13),
+                        ),
                       ),
                       DropdownMenuItem(
                         value: 'monthly_fixed',
-                        child: Text('حقوق ثابت ماهانه (تومان)'),
+                        child: Text(
+                          'حقوق ثابت ماهانه (تومان)',
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          style: TextStyle(fontSize: 13),
+                        ),
                       ),
                     ],
                     onChanged: (val) {
                       if (val != null) {
                         setDialogState(() {
                           selectedModelType = val;
-                          if (val == 'percentage' && (int.tryParse(modelValCtrl.text) ?? 0) > 100) {
+                          final currentVal = parseCurrency(modelValCtrl.text);
+                          if (val == 'percentage' && currentVal > 100) {
                             modelValCtrl.text = '35';
-                          } else if (val == 'per_session' && (int.tryParse(modelValCtrl.text) ?? 0) < 1000) {
-                            modelValCtrl.text = '150000';
-                          } else if (val == 'monthly_fixed' && (int.tryParse(modelValCtrl.text) ?? 0) < 10000) {
-                            modelValCtrl.text = '8000000';
+                          } else if (val == 'per_session' && currentVal < 1000) {
+                            modelValCtrl.text = formatCurrencyInput(150000);
+                          } else if (val == 'monthly_fixed' && currentVal < 10000) {
+                            modelValCtrl.text = formatCurrencyInput(8000000);
+                          } else if (val != 'percentage' && currentVal > 0) {
+                            modelValCtrl.text = formatCurrencyInput(currentVal);
                           }
                         });
                       }
@@ -113,6 +137,9 @@ class CoachesScreen extends StatelessWidget {
                   TextField(
                     controller: modelValCtrl,
                     keyboardType: TextInputType.number,
+                    inputFormatters: selectedModelType == 'percentage'
+                        ? null
+                        : [ThousandsSeparatorInputFormatter()],
                     decoration: InputDecoration(
                       labelText: selectedModelType == 'percentage'
                           ? 'درصد مربی از شهریه'
@@ -142,7 +169,10 @@ class CoachesScreen extends StatelessWidget {
 
                   final specialty = specialtyCtrl.text.trim().isNotEmpty ? specialtyCtrl.text.trim() : 'مربی شنا';
                   final phone = phoneCtrl.text.trim();
-                  final modelVal = int.tryParse(modelValCtrl.text.trim()) ?? (selectedModelType == 'percentage' ? 35 : 150000);
+                  final modelVal = parseCurrency(
+                    modelValCtrl.text,
+                    fallback: selectedModelType == 'percentage' ? 35 : 150000,
+                  );
 
                   String modelLabel = '';
                   if (selectedModelType == 'percentage') {
@@ -237,7 +267,7 @@ class CoachesScreen extends StatelessWidget {
   }
 
   void _showSettleCoachDialog(BuildContext context, Coach coach, int payable) {
-    final amountCtrl = TextEditingController(text: payable > 0 ? payable.toString() : '500000');
+    final amountCtrl = TextEditingController(text: formatCurrencyInput(payable > 0 ? payable : 500000));
     final refCtrl = TextEditingController();
     final customPoolCtrl = TextEditingController();
     final provider = context.read<AcademyProvider>();
@@ -305,6 +335,7 @@ class CoachesScreen extends StatelessWidget {
                   TextField(
                     controller: amountCtrl,
                     keyboardType: TextInputType.number,
+                    inputFormatters: [ThousandsSeparatorInputFormatter()],
                     decoration: const InputDecoration(labelText: 'مبلغ واریز به حساب مربی (تومان) *', isDense: true),
                   ),
                   const SizedBox(height: 10),
@@ -320,7 +351,7 @@ class CoachesScreen extends StatelessWidget {
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0284C7), foregroundColor: Colors.white),
                 onPressed: () {
-                  final amount = int.tryParse(amountCtrl.text.trim()) ?? 0;
+                  final amount = parseCurrency(amountCtrl.text);
                   final poolName = isCustomPool ? customPoolCtrl.text.trim() : selectedPool;
                   if (amount > 0) {
                     provider.settleCoach(

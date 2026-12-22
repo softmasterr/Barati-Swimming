@@ -5,9 +5,9 @@ import '../providers/academy_provider.dart';
 class ChangelogDialog extends StatelessWidget {
   final String version;
 
-  const ChangelogDialog({super.key, this.version = '1.2.6'});
+  const ChangelogDialog({super.key, this.version = '1.2.7'});
 
-  static void show(BuildContext context, {String version = '1.2.6'}) {
+  static void show(BuildContext context, {String version = '1.2.7'}) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -18,6 +18,18 @@ class ChangelogDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final changes = [
+      {
+        'icon': Icons.payments_rounded,
+        'color': const Color(0xFF10B981),
+        'title': 'جداسازی ۳ رقم ۳ رقم مبالغ هنگام تایپ',
+        'desc': 'تمامی فیلدهای ورود قیمت، شهریه، هزینه و حقوق مربی به صورت خودکار با کاما (مثلاً 2,800,000) جدا می‌شوند.',
+      },
+      {
+        'icon': Icons.badge_rounded,
+        'color': const Color(0xFF0284C7),
+        'title': 'اصلاح منوی مدل قرارداد مربیان',
+        'desc': 'رفع مشکل بیرون‌زدن متن گزینه‌های حقوق ثابت و حق‌الزحمه از کادر در فرم ثبت و ویرایش مربی.',
+      },
       {
         'icon': Icons.nfc_rounded,
         'color': const Color(0xFF0284C7),

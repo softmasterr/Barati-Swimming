@@ -5,6 +5,7 @@ import '../models/athlete.dart';
 import '../models/definition_item.dart';
 import '../providers/academy_provider.dart';
 import '../utils/jalali_helper.dart';
+import '../utils/currency_input_formatter.dart';
 
 class RechargeAthleteDialog extends StatefulWidget {
   final Athlete athlete;
@@ -51,7 +52,7 @@ class _RechargeAthleteDialogState extends State<RechargeAthleteDialog> {
       _selectedSessions = 12;
       _selectedPrice = 2800000;
     }
-    _paidCtrl.text = _selectedPrice.toString();
+    _paidCtrl.text = formatCurrencyInput(_selectedPrice);
   }
 
   @override
@@ -68,9 +69,9 @@ class _RechargeAthleteDialogState extends State<RechargeAthleteDialog> {
     final courses = provider.getDefinitionsByType('course_type');
     final currency = NumberFormat('#,###', 'fa');
 
-    final paid = int.tryParse(_paidCtrl.text.replaceAll(',', '').trim()) ?? 0;
+    final paid = parseCurrency(_paidCtrl.text);
     final int currentPrice = _isCustom
-        ? (int.tryParse(_customPriceCtrl.text.replaceAll(',', '').trim()) ?? 0)
+        ? parseCurrency(_customPriceCtrl.text)
         : _selectedPrice;
     final int currentSessions = _isCustom
         ? (int.tryParse(_customSessionsCtrl.text.trim()) ?? 0)
@@ -140,8 +141,8 @@ class _RechargeAthleteDialogState extends State<RechargeAthleteDialog> {
                       setState(() {
                         _isCustom = true;
                         _customSessionsCtrl.text = '12';
-                        _customPriceCtrl.text = '3000000';
-                        _paidCtrl.text = '3000000';
+                        _customPriceCtrl.text = formatCurrencyInput(3000000);
+                        _paidCtrl.text = formatCurrencyInput(3000000);
                       });
                     } else if (val != null) {
                       final pkg = courses.firstWhere((c) => c.title == val);
@@ -150,7 +151,7 @@ class _RechargeAthleteDialogState extends State<RechargeAthleteDialog> {
                         _selectedPackageName = pkg.title;
                         _selectedSessions = pkg.sessions ?? 12;
                         _selectedPrice = pkg.price ?? 0;
-                        _paidCtrl.text = _selectedPrice.toString();
+                        _paidCtrl.text = formatCurrencyInput(_selectedPrice);
                       });
                     }
                   },
@@ -191,7 +192,7 @@ class _RechargeAthleteDialogState extends State<RechargeAthleteDialog> {
                           _selectedSessions = 12;
                           _selectedPrice = 2800000;
                         }
-                        _paidCtrl.text = _selectedPrice.toString();
+                        _paidCtrl.text = formatCurrencyInput(_selectedPrice);
                       });
                     }
                   },
@@ -218,6 +219,7 @@ class _RechargeAthleteDialogState extends State<RechargeAthleteDialog> {
                       child: TextField(
                         controller: _customPriceCtrl,
                         keyboardType: TextInputType.number,
+                        inputFormatters: [ThousandsSeparatorInputFormatter()],
                         decoration: InputDecoration(
                           labelText: 'شهریه (تومان)',
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
@@ -239,6 +241,7 @@ class _RechargeAthleteDialogState extends State<RechargeAthleteDialog> {
               TextField(
                 controller: _paidCtrl,
                 keyboardType: TextInputType.number,
+                inputFormatters: [ThousandsSeparatorInputFormatter()],
                 decoration: InputDecoration(
                   labelText: 'مبلغ پرداختی نقدی / پوز (تومان)',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),

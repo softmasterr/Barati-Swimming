@@ -3,6 +3,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:provider/provider.dart';
 import '../providers/academy_provider.dart';
 import '../models/definition_item.dart';
+import '../utils/currency_input_formatter.dart';
 
 class DefinitionsScreen extends StatefulWidget {
   const DefinitionsScreen({super.key});
@@ -101,6 +102,7 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> with SingleTicker
                         child: TextField(
                           controller: priceCtrl,
                           keyboardType: TextInputType.number,
+                          inputFormatters: [ThousandsSeparatorInputFormatter()],
                           decoration: InputDecoration(
                             labelText: 'شهریه پکیج (تومان)',
                             hintText: '۲,۸۰۰,۰۰۰',
@@ -141,7 +143,7 @@ class _DefinitionsScreenState extends State<DefinitionsScreen> with SingleTicker
                 if (title.isEmpty) return;
 
                 final sessions = int.tryParse(sessionsCtrl.text.trim()) ?? 12;
-                final price = int.tryParse(priceCtrl.text.trim()) ?? 0;
+                final price = parseCurrency(priceCtrl.text);
 
                 if (isEditing) {
                   final updatedItem = DefinitionItem(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:provider/provider.dart';
 import '../providers/academy_provider.dart';
+import '../utils/currency_input_formatter.dart';
 
 class AccountingScreen extends StatelessWidget {
   const AccountingScreen({super.key});
@@ -81,12 +82,13 @@ class AccountingScreen extends StatelessWidget {
 
                     DropdownButtonFormField<String>(
                       value: category,
+                      isExpanded: true,
                       decoration: const InputDecoration(labelText: 'دسته‌بندی هزینه', isDense: true),
                       items: const [
-                        DropdownMenuItem(value: 'اجاره سانس استخر', child: Text('اجاره سانس استخر')),
-                        DropdownMenuItem(value: 'خرید تجهیزات و وسایل شنا', child: Text('خرید تجهیزات شنا')),
-                        DropdownMenuItem(value: 'شارژ و نگهداری مجموعه', child: Text('شارژ و نگهداری')),
-                        DropdownMenuItem(value: 'متفرقه', child: Text('سایر هزینه‌ها')),
+                        DropdownMenuItem(value: 'اجاره سانس استخر', child: Text('اجاره سانس استخر', overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: 'خرید تجهیزات و وسایل شنا', child: Text('خرید تجهیزات شنا', overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: 'شارژ و نگهداری مجموعه', child: Text('شارژ و نگهداری', overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: 'متفرقه', child: Text('سایر هزینه‌ها', overflow: TextOverflow.ellipsis)),
                       ],
                       onChanged: (val) => setDialogState(() => category = val!),
                     ),
@@ -94,6 +96,7 @@ class AccountingScreen extends StatelessWidget {
                     TextField(
                       controller: amountCtrl,
                       keyboardType: TextInputType.number,
+                      inputFormatters: [ThousandsSeparatorInputFormatter()],
                       decoration: const InputDecoration(labelText: 'مبلغ هزینه (تومان) *', isDense: true),
                     ),
                     const SizedBox(height: 10),
@@ -109,7 +112,7 @@ class AccountingScreen extends StatelessWidget {
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444), foregroundColor: Colors.white),
                   onPressed: () {
-                    final amount = int.tryParse(amountCtrl.text.trim()) ?? 0;
+                    final amount = parseCurrency(amountCtrl.text);
                     final title = titleCtrl.text.trim();
                     final poolName = isCustomPool ? customPoolCtrl.text.trim() : selectedPool;
                     if (amount > 0 && title.isNotEmpty) {
