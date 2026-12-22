@@ -60,7 +60,7 @@ class AppSettings {
     this.isDemoMode = true,
     this.showTestWristbands = true,
     this.isOnboardingCompleted = false,
-    this.appVersion = '1.2.8',
+    this.appVersion = '1.2.9',
     this.lastSeenVersion = '',
   }) : registeredPools = registeredPools ?? [
           'استخر مرکزی براتی',

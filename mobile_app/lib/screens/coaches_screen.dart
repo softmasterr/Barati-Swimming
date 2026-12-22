@@ -297,6 +297,7 @@ class CoachesScreen extends StatelessWidget {
                   // Associated Pool Selector
                   DropdownButtonFormField<String>(
                     value: isCustomPool ? '__CUSTOM__' : selectedPool,
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'نام استخر مرتبط با این تسویه *',
                       prefixIcon: Icon(Icons.pool_rounded, color: Color(0xFF0284C7)),

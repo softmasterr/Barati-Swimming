@@ -43,6 +43,7 @@ class AccountingScreen extends StatelessWidget {
                     // Pool Selection Dropdown
                     DropdownButtonFormField<String>(
                       value: isCustomPool ? '__CUSTOM__' : selectedPool,
+                      isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'نام استخر مرتبط *',
                         prefixIcon: Icon(Icons.pool_rounded, color: Color(0xFF0284C7)),

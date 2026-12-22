@@ -63,8 +63,9 @@ class _AthletesScreenState extends State<AthletesScreen> {
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
                       value: selectedCoach,
+                      isExpanded: true,
                       decoration: const InputDecoration(labelText: 'مربی اختصاصی', isDense: true),
-                      items: coaches.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
+                      items: coaches.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name, overflow: TextOverflow.ellipsis))).toList(),
                       onChanged: (val) => setDialogState(() => selectedCoach = val ?? ''),
                     ),
                     const SizedBox(height: 10),

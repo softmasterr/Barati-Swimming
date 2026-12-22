@@ -5,9 +5,9 @@ import '../providers/academy_provider.dart';
 class ChangelogDialog extends StatelessWidget {
   final String version;
 
-  const ChangelogDialog({super.key, this.version = '1.2.8'});
+  const ChangelogDialog({super.key, this.version = '1.2.9'});
 
-  static void show(BuildContext context, {String version = '1.2.8'}) {
+  static void show(BuildContext context, {String version = '1.2.9'}) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -18,6 +18,12 @@ class ChangelogDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final changes = [
+      {
+        'icon': Icons.sms_rounded,
+        'color': const Color(0xFF0D9488),
+        'title': 'اصلاح بیرون‌زدگی منوهای کشویی (به‌ویژه درگاه پیامک)',
+        'desc': 'رفع کامل بیرون‌زدن متن از کادر در منوی روش ارسال پیامک و سایر منوهای کشویی کل برنامه.',
+      },
       {
         'icon': Icons.system_update_rounded,
         'color': const Color(0xFF10B981),

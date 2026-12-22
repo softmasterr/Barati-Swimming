@@ -257,6 +257,7 @@ class JalaliHelper {
                       Expanded(
                         child: DropdownButtonFormField<int>(
                           value: selectedDay,
+                          isExpanded: true,
                           decoration: const InputDecoration(
                             labelText: 'روز',
                             isDense: true,
@@ -279,6 +280,7 @@ class JalaliHelper {
                         flex: 2,
                         child: DropdownButtonFormField<int>(
                           value: selectedMonth,
+                          isExpanded: true,
                           decoration: const InputDecoration(
                             labelText: 'ماه',
                             isDense: true,
@@ -300,6 +302,7 @@ class JalaliHelper {
                       Expanded(
                         child: DropdownButtonFormField<int>(
                           value: selectedYear,
+                          isExpanded: true,
                           decoration: const InputDecoration(
                             labelText: 'سال',
                             isDense: true,

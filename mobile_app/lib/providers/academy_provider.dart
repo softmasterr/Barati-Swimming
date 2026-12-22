@@ -168,7 +168,7 @@ class AcademyProvider with ChangeNotifier {
       isDemoMode: prefs.getBool('is_demo_mode') ?? true,
       showTestWristbands: prefs.getBool('show_test_wristbands') ?? true,
       isOnboardingCompleted: prefs.getBool('onboarding_completed') ?? false,
-      appVersion: '1.2.8',
+      appVersion: '1.2.9',
       lastSeenVersion: prefs.getString('last_seen_version') ?? '',
     );
     notifyListeners();

@@ -1396,6 +1396,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 14),
                     DropdownButtonFormField<String>(
                       value: _smsProvider,
+                      isExpanded: true,
                       decoration: InputDecoration(
                         labelText: 'روش ارسال پیامک',
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
@@ -1404,15 +1405,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       items: const [
                         DropdownMenuItem(
                           value: 'directSim',
-                          child: Text('📱 سیم‌کارت گوشی (اصلاح‌شده، مستقیم از گوشی بدون وب‌سرویس)'),
+                          child: Text(
+                            '📱 سیم‌کارت گوشی (مستقیم بدون وب‌سرویس)',
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            style: TextStyle(fontSize: 13),
+                          ),
                         ),
                         DropdownMenuItem(
                           value: 'kavenegar',
-                          child: Text('🌐 وب‌سرویس کاوه‌نگار (Kavenegar API)'),
+                          child: Text(
+                            '🌐 وب‌سرویس کاوه‌نگار (Kavenegar API)',
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            style: TextStyle(fontSize: 13),
+                          ),
                         ),
                         DropdownMenuItem(
                           value: 'farazsms',
-                          child: Text('🌐 وب‌سرویس فراز اس‌ام‌اس / IPPanel'),
+                          child: Text(
+                            '🌐 وب‌سرویس فراز اس‌ام‌اس / IPPanel',
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            style: TextStyle(fontSize: 13),
+                          ),
                         ),
                       ],
                       onChanged: (val) {
