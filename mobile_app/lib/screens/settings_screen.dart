@@ -5,8 +5,10 @@ import '../providers/academy_provider.dart';
 import '../models/app_settings.dart';
 import '../models/definition_item.dart';
 import '../services/sms_service.dart';
+import '../services/update_service.dart';
 import '../widgets/changelog_dialog.dart';
 import '../widgets/pool_selection_dialog.dart';
+import '../widgets/update_dialog.dart';
 import '../utils/currency_input_formatter.dart';
 import 'onboarding_screen.dart';
 import 'login_screen.dart';
@@ -45,6 +47,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   bool _isTestingServer = false;
   bool _isTestingSms = false;
+  bool _isCheckingUpdate = false;
 
   @override
   void initState() {
@@ -266,6 +269,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
         backgroundColor: res.success ? Colors.green : Colors.orange[800],
       ),
     );
+  }
+
+  Future<void> _checkForUpdatesManually() async {
+    setState(() => _isCheckingUpdate = true);
+    final currentVersion = context.read<AcademyProvider>().settings.appVersion;
+    final updateInfo = await UpdateService.checkForUpdate(currentVersion);
+    if (!mounted) return;
+    setState(() => _isCheckingUpdate = false);
+
+    if (updateInfo != null) {
+      UpdateDialog.show(context, updateInfo);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('✅ شما در حال استفاده از آخرین نسخه برنامه ($currentVersion) هستید.'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
   }
 
   void _insertVariable(TextEditingController ctrl, String tag) {
@@ -1637,33 +1659,86 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             const SizedBox(height: 16),
 
-            // App Version & What's New (Requirement 4)
+            // App Version, Check for Updates & What's New
             Card(
               elevation: 2,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              child: ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0284C7).withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(Icons.info_outline_rounded, color: Color(0xFF0284C7)),
-                ),
-                title: Text(
-                  'نسخه نرم‌افزار: ${provider.settings.appVersion} (نسخه جدید)',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                ),
-                subtitle: const Text('مشاهده فهرست تغییرات و امکانات اضافه شده در این نسخه', style: TextStyle(fontSize: 11)),
-                trailing: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0284C7),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  onPressed: () => ChangelogDialog.show(context, version: provider.settings.appVersion),
-                  child: const Text('تغییرات نسخه', style: TextStyle(fontSize: 11)),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0284C7).withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(Icons.system_update_rounded, color: Color(0xFF0284C7)),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'نسخه نرم‌افزار: ${provider.settings.appVersion}',
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                              ),
+                              const SizedBox(height: 2),
+                              const Text(
+                                'بررسی آنلاین نسخه جدید و مشاهده فهرست تغییرات',
+                                style: TextStyle(fontSize: 11, color: Colors.grey),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF10B981),
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                            ),
+                            icon: _isCheckingUpdate
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                  )
+                                : const Icon(Icons.refresh_rounded, size: 18),
+                            label: Text(
+                              _isCheckingUpdate ? 'در حال بررسی...' : 'بررسی به‌روزرسانی',
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                            ),
+                            onPressed: _isCheckingUpdate ? null : _checkForUpdatesManually,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF0284C7),
+                              side: const BorderSide(color: Color(0xFF0284C7)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                            ),
+                            icon: const Icon(Icons.history_rounded, size: 18),
+                            label: const Text('تغییرات نسخه', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            onPressed: () => ChangelogDialog.show(context, version: provider.settings.appVersion),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),
